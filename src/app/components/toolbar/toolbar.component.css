@@ -2,17 +2,35 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  padding: 0.6rem 1.25rem;
+  gap: 1rem;
   background-color: #2c3e50;
   color: white;
-  padding: 15px 30px;
-  font-family: Arial, sans-serif;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+  box-sizing: border-box;
+  width: 100%;
 }
 
 .logo {
-  font-size: 20px;
-  font-weight: bold;
-  color: white;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0.65rem;
   text-decoration: none;
+  font-weight: 800;
+  font-size: 1.25rem;
+  color: whitesmoke;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.logo-img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+  flex-shrink: 0;
 }
 
 .nav-user {
@@ -33,3 +51,4 @@
 .btn-logout:hover {
   background-color: #c0392b;
 }
+

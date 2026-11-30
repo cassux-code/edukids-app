@@ -23,6 +23,23 @@
   gap: 1.5rem;
 }
 
+.module-icon {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 0 auto 1rem auto;
+  width: 100%;
+}
+
+.module-icon-img {
+  display: block;
+  margin: 0 auto;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 14px;
+}
+
 .module-card {
   background: white;
   padding: 1.8rem;

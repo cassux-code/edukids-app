@@ -1,0 +1,225 @@
+<div class="math-module-container">
+  <button type="button" (click)="onVolverMenu()" class="volver">← Volver al inicio</button>
+
+  <div class="module-header">
+    <h2>Módulo: Lógica y Matemáticas</h2>
+  </div>
+
+  <!-- PESTAÑAS DINÁMICAS HABILITADAS POR EL DOCENTE -->
+  <div class="tabs-bar">
+    <button
+      *ngFor="let tab of enabledTabs"
+      type="button"
+      (click)="switchTab(tab.id)"
+      [class.active-tab]="activeTab === tab.id"
+      class="math-tab-btn">
+      {{ tab.emoji }} {{ tab.label }}
+      <span *ngIf="isScoredTab(tab.id)">({{ getScoreForTab(tab.id) }}/{{ config.goalPerActivity }})</span>
+    </button>
+  </div>
+
+  
+  <!-- PESTAÑA PRINCIPAL: VIDEOS DE SUMA Y RESTA -->
+  <div *ngIf="activeTab === 'videos'" class="math-card">
+    <h3 class="custom-tab-title">🎬 Videos sobre los Números, las Sumas, las Restas y las Figuras Geométricas</h3>
+
+    <div class="videos-student-grid">
+      <article *ngFor="let vid of activeVideos" class="student-video-card">
+        <div class="student-video-meta">
+          <span class="student-video-tag">
+            {{
+              vid.topic === 'sums' ? 'Suma' :
+              vid.topic === 'subtractions' ? 'Resta' :
+              vid.topic === 'count' ? 'Contar' :
+              vid.topic === 'shapes' ? 'Figuras' :
+              'Suma y Resta'
+            }}
+          </span>
+          <h4>{{ vid.title }}</h4>
+        </div>
+
+        <div class="student-video-frame" *ngIf="getSafeEmbedUrl(vid.youtubeUrl) as safeUrl">
+          <iframe
+            [src]="safeUrl"
+            [title]="vid.title"
+            frameborder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+            allowfullscreen>
+          </iframe>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <!-- PESTAÑA 2: SUMAS CON MANZANAS -->
+  <div *ngIf="activeTab === 'sums'" class="math-card">
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div
+          class="progress-fill emerald"
+          [style.width.%]="(sumsScore / config.goalPerActivity) * 100">
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!sumsCompleted" class="activity-center">
+      <div class="sum-box">
+        <div class="items-group">
+          <span *ngFor="let a of applesGroupA">🍎</span>
+        </div>
+        <span class="operator-plus">+</span>
+        <div class="items-group">
+          <span *ngFor="let b of applesGroupB">🍎</span>
+        </div>
+        <span class="operator-equals">=</span>
+        <span class="operator-question">?</span>
+      </div>
+
+      <div class="choices-row">
+        <button
+          *ngFor="let num of sumChoices"
+          type="button"
+          (click)="checkSum(num)"
+          class="btn-sum-choice">
+          {{ num }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="sumsCompleted" class="success-screen">
+      <div class="trophy-icon">🏆</div>
+      <h3>¡Reto de Sumas Superado!</h3>
+      <button type="button" (click)="reiniciarSeccion('sums')" class="btn-restart">
+        Jugar de Nuevo 🔄
+      </button>
+    </div>
+
+    <p *ngIf="sumFeedback" class="feedback-text">{{ sumFeedback }}</p>
+  </div>
+
+  <!-- PESTAÑA 3: RESTA CON PERAS -->
+  <div *ngIf="activeTab === 'subtractions'" class="math-card">
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div
+          class="progress-fill sky"
+          [style.width.%]="(subtractionsScore / config.goalPerActivity) * 100">
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!subtractionsCompleted" class="activity-center">
+      <p class="subtraction-prompt">
+        Tenías <strong>{{ subTotal }}</strong> peras y quitaste <strong>{{ subRemove }}</strong>. ¿Cuántas quedan?
+      </p>
+
+      <div class="subtraction-box">
+        <div
+          *ngFor="let pear of pearsArray"
+          class="pear-item"
+          [class.pear-removed]="pear.removed">
+          <span>🍐</span>
+          <span *ngIf="pear.removed" class="cross-mark">✖</span>
+        </div>
+      </div>
+
+      <div class="choices-row">
+        <button
+          *ngFor="let num of subChoices"
+          type="button"
+          (click)="checkSubtraction(num)"
+          class="btn-sub-choice">
+          {{ num }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="subtractionsCompleted" class="success-screen">
+      <div class="trophy-icon">🏆</div>
+      <h3>¡Reto de Restas Superado!</h3>
+      <button type="button" (click)="reiniciarSeccion('subtractions')" class="btn-restart">
+        Jugar de Nuevo 🔄
+      </button>
+    </div>
+
+    <p *ngIf="subFeedback" class="feedback-text">{{ subFeedback }}</p>
+  </div>
+
+  <!-- PESTAÑA 4: CONTEO DE ESTRELLAS -->
+  <div *ngIf="activeTab === 'count'" class="math-card">
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div
+          class="progress-fill amber"
+          [style.width.%]="(countScore / config.goalPerActivity) * 100">
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!countCompleted" class="activity-center">
+      <div class="counting-box">
+        <span *ngFor="let s of starsArray" class="star-icon">⭐</span>
+      </div>
+
+      <div class="choices-row">
+        <button
+          *ngFor="let num of countingChoices"
+          type="button"
+          (click)="checkCounting(num)"
+          class="btn-choice">
+          {{ num }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="countCompleted" class="success-screen">
+      <div class="trophy-icon">🏆</div>
+      <h3>¡Reto de Conteo Superado!</h3>
+      <button type="button" (click)="reiniciarSeccion('count')" class="btn-restart">
+        Jugar de Nuevo 🔄
+      </button>
+    </div>
+
+    <p *ngIf="countingFeedback" class="feedback-text">{{ countingFeedback }}</p>
+  </div>
+
+  <!-- PESTAÑA 5: FORMAS GEOMÉTRICAS -->
+  <div *ngIf="activeTab === 'shapes'" class="math-card shapes-card-bg">
+    <div class="progress-wrapper">
+      <div class="progress-track">
+        <div
+          class="progress-fill violet"
+          [style.width.%]="(shapesScore / config.goalPerActivity) * 100">
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!shapesCompleted && targetShape" class="activity-center">
+      <div class="shape-target-banner">
+        Busca y toca: <strong>{{ targetShape.name }}</strong>
+      </div>
+
+      <div class="shapes-board">
+        <div class="shapes-grid">
+          <button
+            *ngFor="let item of shapesChoices"
+            type="button"
+            (click)="checkShape(item.key)"
+            class="shape-btn">
+            <img [src]="item.image" [alt]="item.name" class="shape-img" />
+            <span class="shape-label">{{ item.name }}</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="shapesCompleted" class="success-screen">
+      <div class="trophy-icon">🏆</div>
+      <h3>¡Reto de Formas Geométricas Superado!</h3>
+      <button type="button" (click)="reiniciarSeccion('shapes')" class="btn-restart">
+        Jugar de Nuevo 🔄
+      </button>
+    </div>
+
+    <p *ngIf="shapesFeedback" class="feedback-text">{{ shapesFeedback }}</p>
+  </div>

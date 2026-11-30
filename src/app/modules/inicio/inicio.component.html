@@ -1,17 +1,28 @@
 <section class="dashboard-container">
   <div class="welcome-banner">
     <h2>¡Hola, {{ auth.nombreUsuario() }}! 👋</h2>
-    <p>Bienvenido a Pequemundo. Elige un módulo para empezar a aprender y divertirte.</p>
+    @if (auth.rolUsuario() === 'maestro') {
+      <p>Espacio de gestión docente en EduKids. Selecciona un módulo para continuar.</p>
+    }@else if (auth.rolUsuario() === 'padre') {
+      <p>Bienvenido, {{ auth.nombreUsuario() }}. Selecciona un módulo para explorar con tu hijo.</p>  
+    } @else {
+      <p>Bienvenido a EduKids. Elige un módulo para empezar a aprender y divertirte.</p>
+    }
   </div>
-
   <div class="modules-grid">
-    @for (m of modulos; track m.ruta) {
+    @for (m of modulos(); track m.ruta) {
       <article class="module-card">
-        <div class="module-icon">{{ m.icono }}</div>
+        @if (m.icono.startsWith('http')) {
+          <img [src]="m.icono" [alt]="m.titulo" class="module-icon-img" />
+        } @else {
+          {{ m.icono }}
+        }
         <h3>{{ m.titulo }}</h3>
         <p>{{ m.descripcion }}</p>
         <a class="btn-module" [routerLink]="m.ruta">{{ m.boton }}</a>
       </article>
+    } @empty {
+      <p class="empty-modules">No hay módulos disponibles para el rol actual.</p>
     }
   </div>
 </section>

@@ -21,7 +21,7 @@ export class AuthService {
       clave: '123456',
       nombre: 'María González',
       rol: 'maestro' as RolUsuario
-    }
+    },
   ];
 
   // PIN de prueba para alumnos

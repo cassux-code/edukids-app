@@ -1,0 +1,345 @@
+<div class="docente-shell">
+  <header class="docente-topbar">
+    <div class="docente-title-group">
+      <div class="docente-badge">
+        <button type="button" class="docente-back-btn" (click)="onVolverInicio()">
+          ← Volver al inicio
+        </button>
+        <span class="docente-badge-sep">|</span>
+        <span>Panel Docente · Lógica y Matemáticas</span>
+      </div>
+      <h1>Planificación y Recursos de Aula</h1>
+      <p>Organiza actividades, videos de apoyo, figuras geométricas y seguimiento del estudiante.</p>
+    </div>
+  </header>
+
+  <div *ngIf="statusMessage" class="docente-alert">
+    {{ statusMessage }}
+  </div>
+
+  <nav class="docente-nav">
+    <button
+      type="button"
+      class="docente-nav-btn"
+      [class.is-active]="activeSection === 'planning'"
+      (click)="setSection('planning')">
+      Unidades y Parámetros
+    </button>
+    <button
+      type="button"
+      class="docente-nav-btn"
+      [class.is-active]="activeSection === 'videos'"
+      (click)="setSection('videos')">
+      Videos de Suma y Resta ({{ config.videos.length }})
+    </button>
+    <button
+      type="button"
+      class="docente-nav-btn"
+      [class.is-active]="activeSection === 'shapes'"
+      (click)="setSection('shapes')">
+      Figuras Geométricas ({{ config.shapes.length }})
+    </button>
+    <button
+      type="button"
+      class="docente-nav-btn"
+      [class.is-active]="activeSection === 'progress'"
+      (click)="setSection('progress')">
+      Avance del Estudiante
+    </button>
+  </nav>
+
+  <!-- 1. UNIDADES (PESTAÑAS) Y PARÁMETROS -->
+  <section *ngIf="activeSection === 'planning'" class="docente-panel">
+    <h2>Pestañas del Módulo</h2>
+    <p class="docente-muted">Activa o desactiva unidades existentes o crea una nueva pestaña para la clase.</p>
+
+    <div class="unidades-grid">
+      <div *ngFor="let tab of config.tabs; let i = index" class="unidad-card" [class.is-off]="!tab.enabled">
+        <ng-container *ngIf="editingTabId !== tab.id; else editTabTpl">
+          <div class="unidad-head">
+            <span class="unidad-emoji">{{ tab.emoji }}</span>
+            <div>
+              <strong>{{ tab.label }}</strong>
+              <small>{{ tab.description }}</small>
+            </div>
+          </div>
+
+          <div class="unidad-actions">
+            <button
+              type="button"
+              class="btn-estado"
+              [class.is-enabled]="tab.enabled"
+              (click)="toggleTab(tab)">
+              {{ tab.enabled ? 'Habilitada' : 'Oculta' }}
+            </button>
+
+            <button type="button" class="btn-editar" (click)="iniciarEdicionPestana(tab)">
+              Editar
+            </button>
+
+            <button
+              *ngIf="tab.topic === 'custom'"
+              type="button"
+              class="btn-quitar"
+              (click)="eliminarPestana(i)">
+              Quitar
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #editTabTpl>
+          <div class="inline-edit-box">
+            <label class="edit-label">Ícono / Emoji</label>
+            <input type="text" [(ngModel)]="editingTabDraft.emoji" placeholder="Ej. 📐" />
+
+            <label class="edit-label">Nombre de la pestaña</label>
+            <input type="text" [(ngModel)]="editingTabDraft.label" placeholder="Nombre de la pestaña" />
+
+            <label class="edit-label">Descripción</label>
+            <input type="text" [(ngModel)]="editingTabDraft.description" placeholder="Descripción breve" />
+
+            <div class="unidad-actions">
+              <button type="button" class="btn-docente-primary" (click)="guardarEdicionPestana(tab)">
+                Guardar
+              </button>
+              <button type="button" class="btn-docente-secondary" (click)="cancelarEdicionPestana()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+
+    <hr class="docente-divider" />
+
+    <h2>Parámetros de Evaluación</h2>
+    <div class="parametros-grid">
+      <div class="campo">
+        <label for="metaInput">Meta de aciertos por actividad</label>
+        <input id="metaInput" type="number" min="1" max="30" [(ngModel)]="config.goalPerActivity" />
+      </div>
+      <div class="campo">
+        <label for="sumInput">Máximo por grupo (sumas / restas)</label>
+        <input id="sumInput" type="number" min="2" max="10" [(ngModel)]="config.maxSumOperand" />
+      </div>
+      <div class="campo">
+        <label for="countInput">Máximo de estrellas en conteo</label>
+        <input id="countInput" type="number" min="5" max="20" [(ngModel)]="config.maxCountStars" />
+      </div>
+    </div>
+
+    <div class="botones-barra">
+      <button type="button" class="btn-docente-primary" (click)="guardarParametros()">
+        Guardar cambios
+      </button>
+      <button type="button" class="btn-docente-secondary" (click)="restaurarPorDefecto()">
+        Restablecer valores
+      </button>
+    </div>
+  </section>
+
+  <!-- 2. VIDEOS DE APOYO -->
+  <section *ngIf="activeSection === 'videos'" class="docente-panel">
+    <h2>Videos de Apoyo</h2>
+    <p class="docente-muted">Agrega videos educativos de YouTube sobre sumas, restas, conteo o figuras para acompañar las actividades.</p>
+
+    <div class="video-form">
+      <input
+        type="text"
+        placeholder="Título del video (ej. Suma con objetos en casa)"
+        [(ngModel)]="newVideoTitle"
+      />
+      <select [(ngModel)]="newVideoTopic">
+        <option value="sums">Tema: Suma</option>
+        <option value="subtractions">Tema: Resta</option>
+        <option value="general">Tema: Suma y Resta</option>
+        <option value="count">Tema: Contar</option>
+        <option value="shapes">Tema: Figuras</option>
+      </select>
+      <input
+        type="text"
+        placeholder="Enlace de YouTube (https://www.youtube.com/watch?v=...)"
+        [(ngModel)]="newVideoUrl"
+      />
+      <button type="button" class="btn-docente-primary" (click)="agregarVideo()">
+        + Agregar video
+      </button>
+    </div>
+
+    <div class="videos-list">
+      <article *ngFor="let vid of config.videos; let i = index" class="video-card" [class.is-off]="!vid.enabled">
+        <ng-container *ngIf="editingVideoId !== vid.id; else editVideoTpl">
+          <div class="video-meta">
+            <span class="video-tag">
+              {{
+                vid.topic === 'sums' ? 'Suma' :
+                vid.topic === 'subtractions' ? 'Resta' :
+                vid.topic === 'general' ? 'Suma y Resta' :
+                vid.topic === 'count' ? 'Contar' :
+                vid.topic === 'shapes' ? 'Figuras' :
+                'Suma y Resta'
+              }}
+            </span>
+            <h3>{{ vid.title }}</h3>
+            <small class="video-url">{{ vid.youtubeUrl }}</small>
+          </div>
+
+          <div class="video-embed-wrap" *ngIf="getSafeEmbedUrl(vid.youtubeUrl) as safeUrl">
+            <iframe
+              [src]="safeUrl"
+              title="{{ vid.title }}"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+              allowfullscreen>
+            </iframe>
+          </div>
+
+          <div class="video-actions">
+            <button
+              type="button"
+              class="btn-estado"
+              [class.is-enabled]="vid.enabled"
+              (click)="toggleVideo(vid)">
+              {{ vid.enabled ? 'Visible' : 'Oculto' }}
+            </button>
+            <button type="button" class="btn-editar" (click)="iniciarEdicionVideo(vid)">
+              Editar
+            </button>
+            <button type="button" class="btn-quitar" (click)="eliminarVideo(i)">
+              Eliminar
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #editVideoTpl>
+          <div class="video-edit-box">
+            <label class="edit-label">Título</label>
+            <input type="text" [(ngModel)]="editingVideoDraft.title" placeholder="Título del video" />
+
+            <label class="edit-label">Tema</label>
+            <select [(ngModel)]="editingVideoDraft.topic">
+              <option value="sums">Tema: Suma</option>
+              <option value="subtractions">Tema: Resta</option>
+              <option value="general">Tema: Suma y Resta</option>
+              <option value="count">Tema: Contar</option>
+              <option value="shapes">Tema: Figuras</option>
+            </select>
+
+            <label class="edit-label">Enlace de YouTube</label>
+            <input type="text" [(ngModel)]="editingVideoDraft.youtubeUrl" placeholder="Enlace de YouTube" />
+
+            <div class="video-actions">
+              <button type="button" class="btn-docente-primary" (click)="guardarEdicionVideo(vid)">
+                Guardar
+              </button>
+              <button type="button" class="btn-docente-secondary" (click)="cancelarEdicionVideo()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </article>
+    </div>
+  </section>
+
+  <!-- 3. FIGURAS GEOMÉTRICAS -->
+  <section *ngIf="activeSection === 'shapes'" class="docente-panel">
+    <h2>Material Visual: Figuras Geométricas</h2>
+    <p class="docente-muted">Controla qué figuras se trabajan en clase o incorpora nuevas imágenes.</p>
+
+    <div class="figura-form">
+      <input type="text" placeholder="Nombre (ej. TRAPECIO)" [(ngModel)]="newShapeName" />
+      <input type="text" placeholder="URL de la imagen" [(ngModel)]="newShapeImage" />
+      <button type="button" class="btn-docente-primary" (click)="agregarFigura()">
+        + Agregar figura
+      </button>
+    </div>
+
+    <div class="figuras-grid">
+      <div *ngFor="let s of config.shapes; let i = index" class="figura-card" [class.is-off]="!s.enabled">
+        <ng-container *ngIf="editingShapeKey !== s.key; else editShapeTpl">
+          <img [src]="s.image" [alt]="s.name" />
+          <strong>{{ s.name }}</strong>
+          <div class="figura-btns">
+            <button type="button" class="btn-estado" [class.is-enabled]="s.enabled" (click)="toggleShape(s)">
+              {{ s.enabled ? 'Activa' : 'Oculta' }}
+            </button>
+            <button type="button" class="btn-editar" (click)="iniciarEdicionFigura(s)">
+              Editar
+            </button>
+            <button type="button" class="btn-quitar" (click)="eliminarFigura(i)">
+              Borrar
+            </button>
+          </div>
+        </ng-container>
+
+        <ng-template #editShapeTpl>
+          <div class="inline-edit-box">
+            <label class="edit-label">Nombre</label>
+            <input type="text" [(ngModel)]="editingShapeDraft.name" placeholder="Nombre de la figura" />
+
+            <label class="edit-label">URL de la imagen</label>
+            <input type="text" [(ngModel)]="editingShapeDraft.image" placeholder="URL de la imagen" />
+
+            <div class="figura-btns">
+              <button type="button" class="btn-docente-primary" (click)="guardarEdicionFigura(s)">
+                Guardar
+              </button>
+              <button type="button" class="btn-docente-secondary" (click)="cancelarEdicionFigura()">
+                Cancelar
+              </button>
+            </div>
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. PROGRESO DEL ESTUDIANTE -->
+  <section *ngIf="activeSection === 'progress'" class="docente-panel">
+    <div class="avance-top">
+      <div>
+        <h2>Seguimiento del Estudiante</h2>
+        <p class="docente-muted">Última sincronización: {{ progress.lastUpdated }}</p>
+      </div>
+      <button type="button" class="btn-quitar" (click)="reiniciarProgresoEstudiante()">
+        Reiniciar registro
+      </button>
+    </div>
+
+    <div class="avance-lista">
+      <div class="avance-item">
+        <div class="avance-texto">
+          <span>🍎 Sumas con Manzanas</span>
+          <strong>{{ progress.sumsScore }} / {{ config.goalPerActivity }}</strong>
+        </div>
+        <div class="barra"><div class="relleno" [style.width.%]="getPercentage(progress.sumsScore)"></div></div>
+      </div>
+
+      <div class="avance-item">
+        <div class="avance-texto">
+          <span>🍐 Resta con Peras</span>
+          <strong>{{ progress.subtractionsScore }} / {{ config.goalPerActivity }}</strong>
+        </div>
+        <div class="barra"><div class="relleno" [style.width.%]="getPercentage(progress.subtractionsScore)"></div></div>
+      </div>
+
+      <div class="avance-item">
+        <div class="avance-texto">
+          <span>⭐ Conteo de Estrellas</span>
+          <strong>{{ progress.countScore }} / {{ config.goalPerActivity }}</strong>
+        </div>
+        <div class="barra"><div class="relleno" [style.width.%]="getPercentage(progress.countScore)"></div></div>
+      </div>
+
+      <div class="avance-item">
+        <div class="avance-texto">
+          <span>🔺 Formas Geométricas</span>
+          <strong>{{ progress.shapesScore }} / {{ config.goalPerActivity }}</strong>
+        </div>
+        <div class="barra"><div class="relleno" [style.width.%]="getPercentage(progress.shapesScore)"></div></div>
+      </div>
+    </div>
+  </section>
+</div>
