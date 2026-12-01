@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
+import { SesionService } from '../../services/sesion.service';
 
 @Component({
   selector: 'app-toolbar',
@@ -10,11 +11,33 @@ import { AuthService } from '../../services/auth.service';
   styleUrls: ['./toolbar.component.css']
 })
 export class ToolbarComponent {
-  auth = inject(AuthService);
-  private router = inject(Router);
+  readonly auth = inject(AuthService);
+  readonly sesion = inject(SesionService);
 
-  cerrarSesion() {
-    this.auth.logout();
-    this.router.navigate(['/login']);
+  readonly rolTexto = computed(() => {
+    switch (this.auth.rolUsuario()) {
+      case 'padre': return 'Padre / Madre';
+      case 'maestro': return 'Docente';
+      case 'alumno': return 'Estudiante';
+      default: return '';
+    }
+  });
+
+  readonly icono = computed(() => {
+    switch (this.auth.rolUsuario()) {
+      case 'padre': return '👨‍👩‍👧';
+      case 'maestro': return '👩‍🏫';
+      case 'alumno': return '🧒';
+      default: return '👤';
+    }
+  });
+
+  abrirConfirmacion(dialogo: HTMLDialogElement): void {
+    dialogo.showModal();
+  }
+
+  cerrarSesion(dialogo: HTMLDialogElement): void {
+    dialogo.close();
+    this.sesion.cerrarSesion();
   }
 }

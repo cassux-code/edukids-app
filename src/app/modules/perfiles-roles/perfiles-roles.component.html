@@ -1,0 +1,163 @@
+<section class="perfiles-panel">
+  <header class="panel-header">
+    <div>
+      <a class="volver" routerLink="/inicio">← Volver al inicio</a>
+      <h1>🛡️ Perfiles y Roles</h1>
+      <p>Administra las cuentas y consulta los permisos de EduKids.</p>
+    </div>
+    <button type="button" class="primario" (click)="nuevoUsuario()" [disabled]="!puedeGestionar()">+ Nuevo usuario</button>
+  </header>
+
+  <div class="resumen">
+    <button type="button" class="resumen-card total" (click)="cambiarRol('todos')" [attr.aria-pressed]="filtroRol() === 'todos'">
+      <span class="resumen-icono">👥</span><span><strong>{{ totales().todos }}</strong><small>Total de usuarios</small></span>
+    </button>
+    <button type="button" class="resumen-card alumnos" (click)="cambiarRol('alumno')" [attr.aria-pressed]="filtroRol() === 'alumno'">
+      <span class="resumen-icono">🧒</span><span><strong>{{ totales().alumno }}</strong><small>Alumnos</small></span>
+    </button>
+    <button type="button" class="resumen-card padres" (click)="cambiarRol('padre')" [attr.aria-pressed]="filtroRol() === 'padre'">
+      <span class="resumen-icono">👨‍👩‍👧</span><span><strong>{{ totales().padre }}</strong><small>Padres</small></span>
+    </button>
+    <button type="button" class="resumen-card maestros" (click)="cambiarRol('maestro')" [attr.aria-pressed]="filtroRol() === 'maestro'">
+      <span class="resumen-icono">👩‍🏫</span><span><strong>{{ totales().maestro }}</strong><small>Maestros</small></span>
+    </button>
+  </div>
+
+  @if (usuarios.aviso()) {
+    <p class="mensaje error" role="alert">{{ usuarios.aviso() }}</p>
+  }
+  @if (mensaje(); as aviso) {
+    <p class="mensaje" [class.error]="!aviso.ok" role="status">{{ aviso.mensaje }}</p>
+  }
+
+  @if (formularioAbierto()) {
+    <section class="superficie formulario-panel" aria-labelledby="titulo-formulario">
+      <div class="seccion-titulo">
+        <div>
+          <h2 id="titulo-formulario">{{ editando() ? 'Editar usuario' : 'Registrar usuario' }}</h2>
+          <p>Utiliza solamente datos ficticios para la demostración.</p>
+        </div>
+        <button type="button" class="secundario" (click)="cancelar()">Cerrar</button>
+      </div>
+      <form #formUsuario="ngForm" (ngSubmit)="guardar(formUsuario)">
+        <div class="campos">
+          <div class="campo">
+            <label for="rol-nuevo">Tipo de usuario</label>
+            <select id="rol-nuevo" name="rol" [ngModel]="rolForm" (ngModelChange)="cambiarRolForm($event)" [disabled]="editando() !== null">
+              <option value="alumno">Alumno</option>
+              <option value="padre">Padre / Madre</option>
+            </select>
+            @if (editando()) { <small>El rol se conserva para mantener la identidad de la cuenta.</small> }
+          </div>
+          <div class="campo">
+            <label for="nombre-nuevo">Nombre</label>
+            <input id="nombre-nuevo" name="nombre" [(ngModel)]="nombreForm" required maxlength="100" placeholder="Ej. Valentina" />
+          </div>
+          @if (rolForm === 'padre') {
+            <div class="campo">
+              <label for="correo-nuevo">Correo electrónico</label>
+              <input id="correo-nuevo" type="email" name="correo" [(ngModel)]="correoForm" required email maxlength="254" autocomplete="off" placeholder="familia@edukids.com" />
+            </div>
+            <div class="campo">
+              <label for="clave-nueva">{{ editando() ? 'Nueva contraseña (opcional)' : 'Contraseña' }}</label>
+              <input id="clave-nueva" type="password" name="clave" [(ngModel)]="claveForm" [required]="editando() === null" minlength="6" maxlength="128" autocomplete="new-password" placeholder="Mínimo 6 caracteres" />
+              @if (editando()) { <small>Déjala vacía para conservar la contraseña actual.</small> }
+            </div>
+          }
+        </div>
+        @if (rolForm === 'alumno') {
+          <fieldset class="pin-editor">
+            <legend>{{ editando() ? 'Nuevo PIN visual (opcional)' : 'PIN visual del alumno' }}</legend>
+            <p>{{ editando() ? 'No selecciones imágenes si deseas conservar el PIN actual.' : 'Selecciona cuatro imágenes. Puedes repetirlas; el orden importa.' }}</p>
+            <div class="pin-casillas" aria-label="PIN seleccionado">
+              @for (i of [0, 1, 2, 3]; track i) { <span>{{ pin()[i] || '?' }}</span> }
+            </div>
+            <p aria-live="polite">{{ pin().length }} de 4 imágenes</p>
+            <div class="pin-teclado">
+              @for (opcion of emojis; track opcion.emoji) {
+                <button type="button" (click)="agregarEmoji(opcion.emoji)" [disabled]="pin().length >= 4" [attr.aria-label]="opcion.nombre">
+                  <span aria-hidden="true">{{ opcion.emoji }}</span><small>{{ opcion.nombre }}</small>
+                </button>
+              }
+            </div>
+            <div class="acciones">
+              <button type="button" class="secundario" (click)="borrarEmoji()" [disabled]="!pin().length">⌫ Borrar</button>
+              <button type="button" class="secundario" (click)="reiniciarPin()" [disabled]="!pin().length">Reiniciar PIN</button>
+            </div>
+          </fieldset>
+        }
+        @if (errorFormulario()) { <p class="mensaje error" role="alert">{{ errorFormulario() }}</p> }
+        <div class="acciones form-acciones">
+          <button type="button" class="secundario" (click)="cancelar()">Cancelar</button>
+          <button type="submit" class="primario" [disabled]="!formUsuario.valid || !puedeGestionar() || (rolForm === 'alumno' && pin().length !== 4 && !(editando() && pin().length === 0))">{{ editando() ? 'Guardar cambios' : 'Registrar usuario' }}</button>
+        </div>
+      </form>
+    </section>
+  }
+
+  <section class="superficie" aria-labelledby="titulo-lista">
+    <div class="seccion-titulo">
+      <div><h2 id="titulo-lista">Usuarios registrados</h2><p>{{ filtrados().length }} de {{ totales().todos }} usuarios</p></div>
+    </div>
+    <div class="filtros">
+      <div class="campo buscar">
+        <label for="buscar-usuario">Buscar usuario</label>
+        <input id="buscar-usuario" type="search" placeholder="Nombre, correo o identificador" [ngModel]="busqueda()" (ngModelChange)="buscar($event)" />
+      </div>
+      <div class="campo">
+        <label for="filtro-rol">Rol</label>
+        <select id="filtro-rol" [ngModel]="filtroRol()" (ngModelChange)="cambiarRol($event)">
+          @for (rol of roles; track rol.valor) { <option [value]="rol.valor">{{ rol.nombre }}</option> }
+        </select>
+      </div>
+      <div class="campo">
+        <label for="filtro-estado">Estado</label>
+        <select id="filtro-estado" [ngModel]="filtroEstado()" (ngModelChange)="cambiarEstadoFiltro($event)">
+          <option value="todos">Todos</option><option value="activos">Activos</option><option value="inactivos">Inactivos</option>
+        </select>
+      </div>
+    </div>
+    <div class="tabla-scroll">
+      <table>
+        <thead><tr><th scope="col">Usuario</th><th scope="col">Rol</th><th scope="col">Estado</th><th scope="col">Acciones</th></tr></thead>
+        <tbody>
+          @for (u of visibles(); track u.id) {
+            <tr>
+              <td><div class="usuario"><span class="avatar" [attr.data-rol]="u.rol" aria-hidden="true">{{ iconoRol(u.rol) }}</span><div><strong>{{ u.nombre }}</strong><small>{{ u.correo || u.id }}</small></div></div></td>
+              <td><span class="rol" [attr.data-rol]="u.rol">{{ etiquetaRol(u.rol) }}</span></td>
+              <td><span class="estado" [class.inactivo]="!u.activo">{{ u.activo ? 'Activo' : 'Inactivo' }}</span></td>
+              <td>
+                @if (u.rol !== 'maestro' && puedeGestionar()) {
+                  <div class="acciones"><button type="button" class="secundario pequeno" (click)="editarUsuario(u)">Editar</button><button type="button" class="secundario pequeno" [class.peligro]="u.activo" (click)="cambiarEstado(u)">{{ u.activo ? 'Desactivar' : 'Activar' }}</button></div>
+                } @else { <span class="solo-lectura">Solo lectura</span> }
+              </td>
+            </tr>
+          } @empty {
+            <tr><td colspan="4" class="vacio">No se encontraron usuarios con estos filtros.</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <div class="paginacion">
+      <button type="button" class="secundario pequeno" (click)="moverPagina(-1)" [disabled]="paginaActual() === 1">← Anterior</button>
+      <span>Página {{ paginaActual() }} de {{ paginas() }}</span>
+      <button type="button" class="secundario pequeno" (click)="moverPagina(1)" [disabled]="paginaActual() === paginas()">Siguiente →</button>
+    </div>
+  </section>
+
+  <section class="superficie" aria-labelledby="titulo-permisos">
+    <div class="seccion-titulo"><div><h2 id="titulo-permisos">Roles y permisos</h2><p>Distribución de accesos establecida en las rutas del proyecto.</p></div></div>
+    <div class="tabla-scroll">
+      <table class="tabla-permisos">
+        <thead><tr><th scope="col">Módulo</th><th scope="col">Alumno</th><th scope="col">Padre</th><th scope="col">Maestro</th></tr></thead>
+        <tbody>
+          @for (p of permisos; track p.modulo) {
+            <tr><th scope="row">{{ p.modulo }}</th><td [class.permitido]="p.alumno">{{ p.alumno ? 'Sí' : '—' }}</td><td [class.permitido]="p.padre">{{ p.padre ? 'Sí' : '—' }}</td><td [class.permitido]="p.maestro">{{ p.maestro ? 'Sí' : '—' }}</td></tr>
+          }
+        </tbody>
+      </table>
+    </div>
+    <p class="nota">Los permisos se configuran en app.routes.ts. Este panel únicamente los consulta; no concede privilegios docentes.</p>
+  </section>
+  <p class="nota">Modo demostración: los datos se guardan en este navegador. No utilices información ni contraseñas reales.</p>
+</section>

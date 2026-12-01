@@ -1,108 +1,149 @@
+import { Injectable, computed, signal } from '@angular/core';
+import { UsuariosService } from './usuarios.service';
+import type {
+  RolAdulto,
+  RolUsuario,
+  SesionGuardada,
+  UsuarioAutenticado,
+} from '../models/usuario.model';
 
-import { Injectable, signal } from '@angular/core';
+// Mantiene la compatibilidad con importaciones del servicio original.
+export type { RolUsuario } from '../models/usuario.model';
 
-export type RolUsuario = 'padre' | 'maestro' | 'alumno';
+const CLAVE_SESION = 'edukids_sesion';
+const LIMITE_INACTIVIDAD: Record<RolUsuario, number> = {
+  padre: 30 * 60_000,
+  maestro: 30 * 60_000,
+  alumno: 15 * 60_000
+};
 
 @Injectable({
-  providedIn: 'root'
+  providedIn: 'root',
 })
 export class AuthService {
+  // Una sola fuente de verdad para evitar estados inconsistentes.
+  private readonly _usuario = signal<UsuarioAutenticado | null>(null);
 
-  // Credenciales de prueba para adultos
-  public usuariosValidos = [
-    {
-      correo: 'padre@edukids.com',
-      clave: '123456',
-      nombre: 'Carlos Pérez',
-      rol: 'padre' as RolUsuario
-    },
-    {
-      correo: 'maestro@edukids.com',
-      clave: '123456',
-      nombre: 'María González',
-      rol: 'maestro' as RolUsuario
-    },
-  ];
+  public readonly usuarioActual = this._usuario.asReadonly();
+  public readonly autenticado = computed(() => this._usuario() !== null);
+  public readonly nombreUsuario = computed(() => this._usuario()?.nombre ?? '');
+  public readonly rolUsuario = computed(() => this._usuario()?.rol ?? null);
+  public readonly idUsuario = computed(() => this._usuario()?.id ?? null);
 
-  // PIN de prueba para alumnos
-  public pinAlumno = '⭐🐱🌈⚽';
+  private ultimaActividad = 0;
 
-  // Estado global de autenticación
-  private _autenticado = signal(false);
-  private _nombre = signal('');
-  private _rol = signal<RolUsuario | null>(null);
+  constructor(private readonly usuarios: UsuariosService = new UsuariosService()) {
+    this.restaurarSesion();
+  }
 
-  public readonly autenticado = this._autenticado.asReadonly();
-  public readonly nombreUsuario = this._nombre.asReadonly();
-  public readonly rolUsuario = this._rol.asReadonly();
+  // El rol esperado es opcional: el formulario actual no lo necesita.
+  loginAdulto(correo: string, clave: string, rolEsperado?: RolAdulto): boolean {
+    const usuario = this.usuarios.autenticarAdulto(correo, clave, rolEsperado);
+    if (!usuario) return false;
+    this.iniciarSesion(usuario);
+    return true;
+  }
 
-  constructor() {
+  // Acceso directo por PIN: se conserva la modalidad de seis emojis.
+  loginAlumno(pin: string): boolean {
+    const usuario = this.usuarios.autenticarAlumno(pin);
+    if (!usuario) return false;
+    this.iniciarSesion(usuario);
+    return true;
+  }
+
+  private iniciarSesion(usuario: UsuarioAutenticado): void {
+    this._usuario.set(usuario);
+    this.registrarActividad();
+  }
+
+  registrarActividad(): void {
+    const usuarioId = this.idUsuario();
+    if (!usuarioId) return;
+
+    this.ultimaActividad = Date.now();
+    const sesion: SesionGuardada = {
+      version: 1,
+      usuarioId,
+      ultimaActividad: this.ultimaActividad
+    };
+
     try {
-      const sesion = sessionStorage.getItem('edukids_sesion');
+      sessionStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+    } catch {
+      // La sesion sigue disponible en memoria.
+    }
+  }
 
-      if (sesion) {
-        const datos = JSON.parse(sesion);
+  tiempoRestanteSesion(ahora = Date.now()): number {
+    const rol = this.rolUsuario();
+    if (!rol) return 0;
+    const limite = LIMITE_INACTIVIDAD[rol];
+    return Math.max(0, limite - Math.max(0, ahora - this.ultimaActividad));
+  }
 
-        this._autenticado.set(true);
-        this._nombre.set(datos.nombre);
-        this._rol.set(datos.rol);
+  private restaurarSesion(): void {
+    try {
+      const raw = sessionStorage.getItem(CLAVE_SESION);
+      if (raw === null) return;
+
+      const datos: unknown = JSON.parse(raw);
+      if (!this.esSesionValida(datos)) {
+        this.logout();
+        return;
       }
+
+      // Se recupera el nombre y rol desde el catalogo, no desde el almacenamiento.
+      const usuario = this.usuarios.identidadActiva(datos.usuarioId);
+      if (!usuario) {
+        this.logout();
+        return;
+      }
+
+      const ahora = Date.now();
+      const ultima = datos.ultimaActividad ?? ahora;
+      if (ultima > ahora || ahora - ultima >= LIMITE_INACTIVIDAD[usuario.rol]) {
+        this.logout();
+        return;
+      }
+      this.ultimaActividad = ultima;
+      this._usuario.set(usuario);
+      if (datos.ultimaActividad === undefined) this.registrarActividad();
     } catch {
       this.logout();
     }
   }
 
-  // Inicio de sesión para padres y maestros
-  loginAdulto(correo: string, clave: string): boolean {
-
-    const usuario = this.usuariosValidos.find(
-      u => u.correo === correo.trim().toLowerCase()
-        && u.clave === clave
-    );
-
-    if (!usuario) return false;
-
-    this.iniciarSesion(usuario.nombre, usuario.rol);
-    return true;
-  }
-
-  // Inicio de sesión para alumnos mediante PIN
-  loginAlumno(pin: string): boolean {
-
-    if (pin !== this.pinAlumno) return false;
-
-    this.iniciarSesion('Alumno', 'alumno');
-    return true;
-  }
-
-  private iniciarSesion(nombre: string, rol: RolUsuario): void {
-    this._autenticado.set(true);
-    this._nombre.set(nombre);
-    this._rol.set(rol);
-
-    try {
-      sessionStorage.setItem('edukids_sesion', JSON.stringify({
-        nombre,
-        rol
-      }));
-    } catch {}
+  private esSesionValida(datos: unknown): datos is SesionGuardada {
+    return typeof datos === 'object'
+      && datos !== null
+      && 'version' in datos
+      && datos.version === 1
+      && 'usuarioId' in datos
+      && typeof datos.usuarioId === 'string'
+      && datos.usuarioId.length > 0
+      && (!('ultimaActividad' in datos)
+        || (typeof datos.ultimaActividad === 'number'
+          && Number.isFinite(datos.ultimaActividad)
+          && datos.ultimaActividad > 0));
   }
 
   logout(): void {
-    this._autenticado.set(false);
-    this._nombre.set('');
-    this._rol.set(null);
+    this._usuario.set(null);
+    this.ultimaActividad = 0;
 
     try {
-      sessionStorage.removeItem('edukids_sesion');
-    } catch {}
+      sessionStorage.removeItem(CLAVE_SESION);
+    } catch {
+      // La sesion en memoria ya se ha cerrado.
+    }
   }
 
   isLoggedIn(): boolean {
-    return this._autenticado();
+    return this.autenticado();
   }
 
   tieneRol(rol: RolUsuario): boolean {
-    return this._rol() === rol;
+    return this.rolUsuario() === rol;
   }
 }

@@ -1,21 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Toolbar } from './toolbar';
+import { provideRouter } from '@angular/router';
+import { ToolbarComponent } from './toolbar.component';
 
-describe('Toolbar', () => {
-  let component: Toolbar;
-  let fixture: ComponentFixture<Toolbar>;
-
+describe('ToolbarComponent', () => {
+  let fixture: ComponentFixture<ToolbarComponent>;
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [Toolbar],
+      imports: [ToolbarComponent],
+      providers: [provideRouter([])]
     }).compileComponents();
-
-    fixture = TestBed.createComponent(Toolbar);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
+    fixture = TestBed.createComponent(ToolbarComponent);
+    fixture.detectChanges();
   });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+  it('debe crear la barra de sesion', () => {
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

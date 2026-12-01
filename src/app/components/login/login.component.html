@@ -1,124 +1,396 @@
 
 <main class="login-container">
-  <section class="login-card">
+
+  <section class="login-card" [attr.data-rol]="modoAcceso()">
+
+    <!-- Encabezado -->
 
     <header class="card-header">
+
       <div class="avatar-icon">
-        <img src="images/icono-edukids_1.png" alt="Logo EduKids" class="avatar-img" /> 
-      </div>  
+
+        <img
+          src="images/icono-edukids_1.png"
+          alt="Logo EduKids"
+          class="avatar-img"
+        />
+
+      </div>
+
       <h1>¡Bienvenido a EduKids!</h1>
-      <p>Selecciona tu tipo de acceso para continuar.</p>
+
+      <p>¿Quién va a ingresar hoy?</p>
+
     </header>
 
-    <div class="tabs">
-      <button
-        type="button"
-        [class.active]="modoAcceso() === 'adulto'"
-        (click)="cambiarModo('adulto')">
-        👨‍👩‍👧 Adultos
-      </button>
+    <!-- Selector de perfiles -->
 
-      <button
-        type="button"
-        [class.active]="modoAcceso() === 'alumno'"
-        (click)="cambiarModo('alumno')">
-        🧒 Alumnos
-      </button>
+    <div
+      class="selector-perfiles"
+      role="group"
+      aria-label="Tipo de acceso">
+
+      @for (perfil of perfiles; track perfil.rol) {
+
+        <button
+          type="button"
+          class="perfil-btn"
+          [class.active]="modoAcceso() === perfil.rol"
+          [attr.aria-pressed]="modoAcceso() === perfil.rol"
+          [disabled]="enviando()"
+          (click)="cambiarModo(perfil.rol)">
+
+          <span
+            class="perfil-icono"
+            aria-hidden="true">
+
+            {{ perfil.icono }}
+
+          </span>
+
+          <span class="perfil-nombre">
+
+            {{ perfil.nombre }}
+
+          </span>
+
+        </button>
+
+      }
+
     </div>
 
-    @if (mensajeAlerta()) {
+    <!-- Bloqueo por intentos fallidos -->
+
+    @if (segundosBloqueo() > 0) {
+
+      <div class="alerta alert-error">
+
+        @if (modoAcceso() === 'alumno') {
+
+          <h3>🐻 ¡No te preocupes!</h3>
+
+          <p>
+            Pide ayuda a tu maestro o a tus papitos.
+          </p>
+
+        } @else {
+
+          <h3>Demasiados intentos</h3>
+
+          <p>
+            Espera un momento antes de volver a ingresar.
+          </p>
+
+        }
+
+        <strong>
+          {{ segundosBloqueo() }} segundos
+        </strong>
+
+      </div>
+
+    } @else if (mensajeAlerta()) {
+
+      <!-- Mensajes de alerta normales -->
+
       <div
         class="alerta"
+        role="status"
+        aria-live="polite"
         [class.alert-success]="tipoAlerta() === 'success'"
         [class.alert-error]="tipoAlerta() === 'error'">
+
         {{ mensajeAlerta() }}
+
       </div>
+
     }
 
-    @if (modoAcceso() === 'adulto') {
+    <!-- =================================
+         ACCESO PARA PADRES Y MAESTROS
+    ================================== -->
 
-      <form class="login-form" (ngSubmit)="onLoginAdulto()">
+    @if (modoAcceso() !== 'alumno') {
 
-        <h2>Acceso para adultos</h2>
-        <p class="descripcion">Ingresa con tu cuenta de Padre o Maestro.</p>
+      <form
+        class="login-form"
+        #formAdulto="ngForm"
+        (ngSubmit)="onLoginAdulto(formAdulto)">
+
+        @if (modoAcceso() === 'padre') {
+
+          <h2>Acceso para padres</h2>
+
+          <p class="descripcion">
+            Acompaña el aprendizaje de tu pequeño.
+          </p>
+
+        } @else {
+
+          <h2>Acceso para maestros</h2>
+
+          <p class="descripcion">
+            Gestiona las actividades de tus estudiantes.
+          </p>
+
+        }
+
+        <!-- Correo electrónico -->
 
         <div class="form-group">
-          <label for="correo">Correo electrónico</label>
+
+          <label for="correo">
+            Correo electrónico
+          </label>
+
           <input
             type="email"
             id="correo"
-            [(ngModel)]="correoInput"
             name="correo"
+            [(ngModel)]="correoInput"
+            (ngModelChange)="limpiarAlerta()"
+            #correoCtrl="ngModel"
+            [class.input-error]="correoCtrl.invalid && correoCtrl.touched"
+            [disabled]="enviando()"
             placeholder="ejemplo@edukids.com"
             autocomplete="username"
-            required>
+            required
+            email
+          />
+
+          @if (correoCtrl.invalid && correoCtrl.touched) {
+
+            <small class="mensaje-error">
+
+              @if (correoCtrl.hasError('required')) {
+
+                El correo electrónico es obligatorio.
+
+              } @else {
+
+                Ingresa un correo electrónico válido.
+
+              }
+
+            </small>
+
+          }
+
         </div>
+
+        <!-- Contraseña -->
 
         <div class="form-group">
-          <label for="password">Contraseña</label>
-          <input
-            type="password"
-            id="password"
-            [(ngModel)]="passwordInput"
-            name="password"
-            placeholder="Ingresa tu contraseña"
-            autocomplete="current-password"
-            required>
+
+          <label for="password">
+            Contraseña
+          </label>
+
+          <div class="password-container">
+
+            <input
+              [type]="mostrarPassword() ? 'text' : 'password'"
+              id="password"
+              name="password"
+              [(ngModel)]="passwordInput"
+              (ngModelChange)="limpiarAlerta()"
+              #passwordCtrl="ngModel"
+              [class.input-error]="passwordCtrl.invalid && passwordCtrl.touched"
+              [disabled]="enviando()"
+              placeholder="Ingresa tu contraseña"
+              autocomplete="current-password"
+              required
+            />
+
+            <button
+              type="button"
+              class="btn-password"
+              [attr.aria-pressed]="mostrarPassword()"
+              [disabled]="enviando()"
+              (click)="alternarPassword()">
+
+              {{ mostrarPassword() ? 'Ocultar' : 'Mostrar' }}
+
+            </button>
+
+          </div>
+
+          @if (passwordCtrl.invalid && passwordCtrl.touched) {
+
+            <small class="mensaje-error">
+
+              La contraseña es obligatoria.
+
+            </small>
+
+          }
+
         </div>
 
-        <button type="submit" class="btn-submit">
-          Iniciar sesión
+        <!-- Botón de inicio de sesión -->
+
+        <button
+          type="submit"
+          class="btn-submit"
+          [disabled]="
+            !formAdulto.valid ||
+            enviando() ||
+            segundosBloqueo() > 0
+          ">
+
+          @if (segundosBloqueo() > 0) {
+
+            Espera {{ segundosBloqueo() }} segundos
+
+          } @else {
+
+            {{ enviando() ? 'Ingresando...' : 'Iniciar sesión' }}
+
+          }
+
         </button>
 
       </form>
 
     } @else {
 
+      <!-- ==============================
+           ACCESO PARA NIÑOS
+      =============================== -->
+
       <section class="pin-section">
 
         <h2>¡Hola, pequeño estudiante!</h2>
+
         <p class="descripcion">
-          Selecciona las imágenes en el orden de tu PIN.
+
+          Selecciona tus cuatro imágenes secretas.
+
         </p>
 
+        <!-- PIN seleccionado -->
+
         <div class="pin-seleccionado">
-          @for (imagen of pinVisual(); track $index) {
-            <span>{{ imagen }}</span>
+
+          @for (i of [0, 1, 2, 3]; track i) {
+
+            <span
+              [class.pin-vacio]="!pinVisual()[i]">
+
+              {{ pinVisual()[i] || '?' }}
+
+            </span>
+
           }
 
-          @for (vacio of [1, 2, 3, 4].slice(pinVisual().length); track $index) {
-            <span class="pin-vacio">?</span>
-          }
         </div>
 
+        <!-- Contador de imágenes -->
+
+        <p
+          class="contador-pin"
+          aria-live="polite">
+
+          {{ pinVisual().length }} de 4 imágenes
+
+        </p>
+
+        <!-- Teclado de emojis -->
+
         <div class="opciones-pin">
-          @for (imagen of opcionesPin; track imagen) {
+
+          @for (imagen of opcionesPin; track imagen.emoji) {
+
             <button
               type="button"
               class="btn-imagen"
-              (click)="seleccionarImagen(imagen)">
-              {{ imagen }}
+              [attr.aria-label]="imagen.nombre"
+              [disabled]="
+                pinVisual().length >= 4 ||
+                enviando() ||
+                segundosBloqueo() > 0
+              "
+              (click)="seleccionarImagen(imagen.emoji)">
+
+              <span class="emoji">
+
+                {{ imagen.emoji }}
+
+              </span>
+
+              <span class="nombre-imagen">
+
+                {{ imagen.nombre }}
+
+              </span>
+
             </button>
+
           }
+
         </div>
+
+        <!-- Controles del PIN -->
+
+        <div class="acciones-pin">
+
+          <button
+            type="button"
+            class="btn-secundario"
+            [disabled]="
+              pinVisual().length === 0 ||
+              enviando()
+            "
+            (click)="quitarUltimaImagen()">
+
+            ⌫ Borrar
+
+          </button>
+
+          <button
+            type="button"
+            class="btn-secundario"
+            [disabled]="
+              pinVisual().length === 0 ||
+              enviando()
+            "
+            (click)="reiniciarPin()">
+
+            ↻ Reiniciar
+
+          </button>
+
+        </div>
+
+        <!-- Botón de acceso infantil -->
 
         <button
           type="button"
           class="btn-submit"
-          [disabled]="pinVisual().length !== 4"
+          [disabled]="
+            pinVisual().length !== 4 ||
+            enviando() ||
+            segundosBloqueo() > 0
+          "
           (click)="onLoginAlumno()">
-          Entrar
-        </button>
 
-        <button
-          type="button"
-          class="btn-borrar"
-          (click)="quitarUltimaImagen()">
-          Borrar última imagen
+          @if (segundosBloqueo() > 0) {
+
+            Espera un poquito 🐻
+
+          } @else {
+
+            {{ enviando() ? 'Ingresando...' : '¡Vamos a aprender! 🚀' }}
+
+          }
+
         </button>
 
       </section>
+
     }
 
   </section>
+
 </main>

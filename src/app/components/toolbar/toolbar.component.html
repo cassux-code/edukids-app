@@ -1,15 +1,45 @@
 <nav class="navbar">
-  <a class="logo" routerLink="/inicio">
+  <a class="logo" [routerLink]="auth.autenticado() ? '/inicio' : '/login'">
     <img src="images/icono-edukids_1.png" alt="Logo EduKids" class="logo-img" />
     <span class="logo-text">EduKids</span>
   </a>
 
   <div class="nav-user">
     @if (auth.autenticado()) {
-      <span>Bienvenido, <strong>{{ auth.nombreUsuario() }}</strong></span>
-      <button type="button" (click)="cerrarSesion()" class="btn-logout">Cerrar Sesión</button>
+      <span class="avatar-sesion" aria-hidden="true">{{ icono() }}</span>
+      <div class="identidad-sesion">
+        <strong>{{ auth.nombreUsuario() }}</strong>
+        <small>{{ rolTexto() }}</small>
+      </div>
+      <button type="button" class="btn-logout" (click)="abrirConfirmacion(confirmacion)">
+        {{ auth.rolUsuario() === 'alumno' ? 'Salir' : 'Cerrar sesión' }}
+      </button>
+
+      <dialog #confirmacion class="dialogo-sesion" aria-labelledby="titulo-salida" data-control-sesion>
+        <h2 id="titulo-salida">{{ auth.rolUsuario() === 'alumno' ? '¿Ya terminaste de jugar?' : '¿Cerrar sesión?' }}</h2>
+        <p>Podrás regresar cuando quieras.</p>
+        <div class="acciones-sesion">
+          <button type="button" class="btn-continuar" autofocus (click)="confirmacion.close(); sesion.continuarSesion()">
+            {{ auth.rolUsuario() === 'alumno' ? 'Seguir jugando' : 'Cancelar' }}
+          </button>
+          <button type="button" class="btn-logout" (click)="cerrarSesion(confirmacion)">Sí, salir</button>
+        </div>
+      </dialog>
     } @else {
-      <span>Estado: <em>No autenticado</em></span>
+      <span>Inicia sesión para continuar</span>
     }
   </div>
 </nav>
+
+@if (auth.autenticado() && sesion.segundosAviso() !== null) {
+  <aside class="aviso-sesion" data-control-sesion>
+    <div>
+      <strong role="status">{{ auth.rolUsuario() === 'alumno' ? '¿Sigues jugando?' : 'Tu sesión está por finalizar' }}</strong>
+      <p>La sesión se cerrará en {{ sesion.segundosAviso() }} segundos por inactividad.</p>
+    </div>
+    <div class="acciones-sesion">
+      <button type="button" class="btn-continuar" (click)="sesion.continuarSesion()">Continuar</button>
+      <button type="button" class="btn-logout" (click)="sesion.cerrarSesion()">Salir</button>
+    </div>
+  </aside>
+}
