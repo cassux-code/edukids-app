@@ -79,7 +79,7 @@ const DEFAULT_TABS: MathTabConfig[] = [
   },
   {
     id: 'videos',
-    label: 'Videos de Suma y Resta',
+    label: 'Videos Educativos',
     topic: 'videos',
     emoji: '🎬',
     description: 'Capsulas audiovisuales de apoyo seleccionadas por el docente.',
