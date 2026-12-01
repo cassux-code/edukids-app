@@ -12,7 +12,7 @@ export interface MathTabConfig {
 export interface MathVideoResource {
   id: string;
   title: string;
-  topic: 'sums' | 'subtractions' | 'general';
+  topic: 'sums' | 'subtractions' | 'count' | 'general';
   youtubeUrl: string;
   enabled: boolean;
 }
@@ -89,17 +89,31 @@ const DEFAULT_TABS: MathTabConfig[] = [
 
 const DEFAULT_VIDEOS: MathVideoResource[] = [
   {
-    id: 'vid-suma-1',
-    title: 'Aprender a sumar de forma fácil con ejemplos visuales',
-    topic: 'sums',
-    youtubeUrl: 'https://youtu.be/oexd_Dfic_Q',
+    id: 'vid-contar-1',
+    title: '| Aprender a Contar del 1 al 10 | Aprender Palabras ',
+    topic: 'count',
+    youtubeUrl: 'https://youtu.be/gf3RDfQ8tJw',
     enabled: true
   },
   {
-    id: 'vid-resta-1',
-    title: 'Aprender a restar para niños paso a paso',
-    topic: 'subtractions',
-    youtubeUrl: 'https://youtu.be/42vjqtleG9E',
+    id: 'vid-contar-2',
+    title: 'Aprende a escribir y a contar los números del 1 al 10',
+    topic: 'count',
+    youtubeUrl: 'https://youtu.be/qHkEDhTaPnk',
+    enabled: true
+  },
+  {
+    id: 'vid-contar-3',
+    title: '| Problemas para preescolar | Pensamiento matemático |',
+    topic: 'count',
+    youtubeUrl: 'https://youtu.be/G74aqES_i_M',
+    enabled: true
+  },
+  {
+    id: 'vid-contar-4',
+    title: 'PRINCIPIOS DEL CONTEO',
+    topic: 'count',
+    youtubeUrl: 'https://youtu.be/UQq_VFFUkzI',
     enabled: true
   }
 ];
