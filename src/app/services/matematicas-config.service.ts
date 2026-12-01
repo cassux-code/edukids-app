@@ -41,8 +41,8 @@ export interface MathModuleConfig {
   shapes: TeacherShapeItem[];
 }
 
-const STORAGE_CONFIG_KEY = 'pequemundo_math_teacher_config_v2';
-const STORAGE_PROGRESS_KEY = 'pequemundo_math_student_progress_v2';
+const STORAGE_CONFIG_KEY = 'educakids_math_teacher_config_v2';
+const STORAGE_PROGRESS_KEY = 'educakids_math_student_progress_v2';
 
 const DEFAULT_TABS: MathTabConfig[] = [
   {
