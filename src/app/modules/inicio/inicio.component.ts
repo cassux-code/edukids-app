@@ -40,7 +40,7 @@ export class InicioComponent {
           ruta: '/perfiles-roles'
         },
         {
-          icono: 'https://cdn-icons-png.magnific.com/256/6454/6454368.png?semt=ais_white_label',
+          icono: '/images/icono-edukids_DMatematica.png',
           titulo: 'Módulo Docente: Matemáticas',
           descripcion: 'Configura actividades, metas, figuras geométricas y revisa el avance del estudiante.',
           boton: 'Gestionar Módulo',
@@ -72,7 +72,7 @@ export class InicioComponent {
           ruta: '/vocabularios'
         },
         {
-          icono: 'https://marketplace.canva.com/kbbX0/MAHV_RkbbX0/1/tl/canva-ilustraci%C3%B3n-dibujada-a-mano-sobre-una-asignatura-de-matem%C3%A1ticas-MAHV_RkbbX0.png',
+          icono: '/images/icono-edukids_EMatematica.png',
           titulo: 'Módulo: Matemáticas',
           descripcion: 'Minijuegos de sumas con manzanas, restas con peras, conteo de estrellas y formas geométricas.',
           boton: '¡Explorar!',

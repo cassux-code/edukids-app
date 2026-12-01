@@ -12,7 +12,7 @@
   <div class="modules-grid">
     @for (m of modulos(); track m.ruta) {
       <article class="module-card">
-        @if (m.icono.startsWith('http')) {
+        @if (m.icono.startsWith('/') || m.icono.startsWith('http')) {
           <img [src]="m.icono" [alt]="m.titulo" class="module-icon-img" />
         } @else {
           {{ m.icono }}
