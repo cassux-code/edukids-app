@@ -1,21 +1,15 @@
-import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { ArteSonido } from './arte-sonido';
+import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
+import { ArteSonidoComponent } from './arte-sonido.component';
 
-describe('ArteSonido', () => {
-  let component: ArteSonido;
-  let fixture: ComponentFixture<ArteSonido>;
-
-  beforeEach(async () => {
+describe('ArteSonidoComponent', () => {
+  it('should create', async () => {
     await TestBed.configureTestingModule({
-      imports: [ArteSonido],
+      imports: [ArteSonidoComponent],
+      providers: [provideRouter([])]
     }).compileComponents();
 
-    fixture = TestBed.createComponent(ArteSonido);
-    component = fixture.componentInstance;
-    await fixture.whenStable();
-  });
-
-  it('should create', () => {
-    expect(component).toBeTruthy();
+    const fixture = TestBed.createComponent(ArteSonidoComponent);
+    expect(fixture.componentInstance).toBeTruthy();
   });
 });

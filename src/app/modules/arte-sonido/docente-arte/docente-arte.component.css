@@ -1,0 +1,120 @@
+.docente { max-width: 1000px; margin: 0 auto; padding: 2rem 1.5rem 3rem; box-sizing: border-box; }
+
+.encabezado { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 1.25rem; }
+.encabezado h2 { margin: 0 0 0.25rem; color: #0f172a; }
+.encabezado p { margin: 0; color: #64748b; }
+.volver { color: #0284c7; text-decoration: none; font-weight: 600; }
+
+.menu { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.25rem; }
+.menu button {
+  padding: 0.6rem 1rem; background: #fff; border: 2px solid #bae6fd; color: #0369a1;
+  border-radius: 999px; font-weight: 700; cursor: pointer; transition: background 0.15s ease;
+}
+.menu button:hover { background: #e0f2fe; }
+.menu button.activa { background: #0284c7; border-color: #0284c7; color: #fff; }
+
+.mensaje {
+  background: #d1fae5; color: #065f46; border: 1px solid #a7f3d0; border-radius: 8px;
+  padding: 0.6rem 0.9rem; font-weight: 600; margin: 0 0 1rem; text-align: center;
+}
+
+.panel {
+  background: #fff; border-radius: 16px; padding: 1.5rem; margin-bottom: 1.25rem;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.04); border: 2px solid #f1f5f9;
+}
+.panel h3 { margin: 0 0 1rem; color: #1e293b; }
+.panel h4 { margin: 1.25rem 0 0.5rem; color: #334155; }
+.vacio, .ayuda { color: #64748b; font-size: 0.9rem; }
+
+/* ---- Botones ---- */
+.btn {
+  padding: 0.55rem 1rem; border: 1px solid #bae6fd; background: #f0f9ff; color: #0284c7;
+  border-radius: 8px; font-weight: 600; cursor: pointer;
+}
+.btn:hover:not(:disabled) { background: #e0f2fe; }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn.primario { background: #0284c7; color: #fff; border-color: #0284c7; }
+.btn.primario:hover { background: #0369a1; }
+.btn.peligro { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
+.btn.peligro:hover { background: #fee2e2; }
+.fila { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; margin-top: 0.75rem; }
+
+/* ---- Switches ---- */
+.lista-switch { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.75rem; }
+.switch-fila {
+  display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 1rem;
+  background: #f8fafc; border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer;
+}
+.switch-fila input { width: 20px; height: 20px; accent-color: #0284c7; flex-shrink: 0; }
+.switch-fila .ico { font-size: 1.6rem; }
+.switch-fila .txt { display: flex; flex-direction: column; color: #1e293b; }
+.switch-fila small { color: #64748b; }
+
+.campo { margin-bottom: 1rem; display: flex; flex-direction: column; gap: 0.4rem; color: #334155; }
+.campo input[type='range'] { width: 100%; max-width: 420px; accent-color: #0284c7; }
+
+/* ---- Paleta ---- */
+.paleta { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip-color { position: relative; width: 40px; height: 40px; border-radius: 50%; box-shadow: 0 0 0 1px #cbd5e1; }
+.chip-color button {
+  position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; border-radius: 50%;
+  border: none; background: #0f172a; color: #fff; font-size: 0.6rem; cursor: pointer; line-height: 20px; padding: 0;
+}
+.chip-color button:disabled { display: none; }
+input[type='color'] { width: 48px; height: 38px; border: none; background: none; cursor: pointer; padding: 0; }
+
+/* ---- Listas editables ---- */
+.item {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; padding: 0.75rem;
+  border: 2px solid #f1f5f9; border-radius: 12px; margin-bottom: 0.6rem; background: #fcfdff;
+}
+.item.nuevo { border-style: dashed; border-color: #bae6fd; }
+.item .emoji { width: 56px; text-align: center; font-size: 1.5rem; padding: 0.3rem; }
+.item-campos { flex: 1 1 220px; display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; }
+.item input[type='text'] {
+  padding: 0.5rem 0.7rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 0.92rem; outline: none; width: 100%; box-sizing: border-box;
+}
+.item input[type='text']:focus { border-color: #38bdf8; }
+.item .emoji { width: 56px; }
+.check { display: flex; align-items: center; gap: 0.4rem; font-weight: 600; color: #334155; }
+.check input { accent-color: #0284c7; width: 18px; height: 18px; }
+
+/* ---- Melodías ---- */
+.teclas { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.5rem 0; }
+.tecla-mini { border: none; color: #fff; font-weight: 800; padding: 0.7rem 0.9rem; border-radius: 8px; cursor: pointer; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2); }
+.tecla-mini:active { transform: translateY(3px); box-shadow: none; }
+.notas-lista { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.notas-lista.grande { min-height: 2.2rem; margin: 0.5rem 0; }
+.nota-chip { background: #e0f2fe; color: #0369a1; font-weight: 700; padding: 0.15rem 0.6rem; border-radius: 999px; font-size: 0.85rem; }
+
+/* ---- Sonidos ---- */
+.efectos-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 0.75rem; }
+.efecto-op {
+  display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 1rem 0.5rem;
+  border: 2px solid #e2e8f0; border-radius: 12px; cursor: pointer; font-weight: 600; color: #64748b; background: #f8fafc; position: relative;
+}
+.efecto-op.on { border-color: #0284c7; background: #f0f9ff; color: #0369a1; }
+.efecto-op input { position: absolute; top: 8px; right: 8px; accent-color: #0284c7; width: 18px; height: 18px; }
+.efecto-op .ico { font-size: 2rem; }
+
+/* ---- Avance ---- */
+.kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem; }
+.kpi { background: #f0f9ff; border: 2px solid #bae6fd; border-radius: 12px; padding: 1rem; text-align: center; display: flex; flex-direction: column; }
+.kpi strong { font-size: 1.8rem; color: #0369a1; }
+.kpi small { color: #64748b; }
+
+.galeria { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1rem; }
+.dibujo { margin: 0; border: 2px solid #f1f5f9; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.dibujo img { width: 100%; display: block; aspect-ratio: 9 / 5; object-fit: cover; background: #f8fafc; }
+.dibujo figcaption { display: flex; flex-direction: column; padding: 0.5rem 0.75rem; }
+.dibujo figcaption small { color: #94a3b8; }
+.dibujo .btn { margin: 0 0.75rem 0.75rem; }
+
+.barra-acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0.75rem; margin-top: 0.5rem; }
+
+@media (max-width: 600px) {
+  .docente { padding: 1.25rem 0.9rem 2rem; }
+  .panel { padding: 1rem; }
+  .menu button { flex: 1 1 calc(50% - 0.5rem); }
+  .barra-acciones .btn { flex: 1 1 100%; }
+}

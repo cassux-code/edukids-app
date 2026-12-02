@@ -17,6 +17,8 @@ import { DocenteMatematicasComponent } from './modules/matematicas/docente-matem
 
 import { ArteSonidoComponent } from './modules/arte-sonido/arte-sonido.component';
 
+import { DocenteArteComponent } from './modules/arte-sonido/docente-arte/docente-arte.component';
+
 import { LogrosReportesComponent } from './modules/logros-reportes/logros-reportes.component';
 
 import { PerfilesRolesComponent } from './modules/perfiles-roles/perfiles-roles.component';
@@ -80,6 +82,13 @@ export const routes: Routes = [
     data: { roles: ['maestro'] }
   },
 
+  { 
+    path: 'docente-arte', 
+    component: DocenteArteComponent, 
+    canActivate: [authGuard, roleGuard],
+    data: { roles: ['maestro'] }
+  },
+
   {
     path: 'perfiles-roles',
     component: PerfilesRolesComponent,
@@ -98,10 +107,17 @@ export const routes: Routes = [
     data: { roles: ['padre'] }
   },
 
+  {
+  path: 'progreso',
+  loadComponent: () =>
+    import('./components/progreso-gamificacion/progreso-gamificacion.component')
+      .then(m => m.ProgresoGamificacionComponent)
+  },
+
   // Rutas inexistentes
   {
     path: '**',
     redirectTo: 'login'
-  }
+  },
 
 ];

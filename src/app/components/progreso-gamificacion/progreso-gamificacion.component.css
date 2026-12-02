@@ -1,0 +1,293 @@
+.edukids-modulo5 {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 24px 20px;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  color: #1e293b;
+}
+
+.header-modulo {
+  text-align: center;
+  margin-bottom: 22px;
+  position: relative;
+}
+
+.header-modulo h1 {
+  margin: 8px 0 4px;
+  font-size: 1.85rem;
+  color: #0f172a;
+}
+
+.subtitulo {
+  color: #475569;
+  margin: 0;
+}
+
+.btn-volver {
+  background: #e0e7ff;
+  color: #1d4ed8;
+  border: none;
+  border-radius: 999px;
+  padding: 7px 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabs-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.tab-btn {
+  padding: 10px 18px;
+  border-radius: 12px;
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tab-btn.active {
+  background: #1d4ed8;
+  color: #ffffff;
+  border-color: #1d4ed8;
+}
+
+.alerta-estado {
+  background: #ecfdf5;
+  border: 1px solid #86efac;
+  color: #166534;
+  padding: 10px 16px;
+  border-radius: 10px;
+  margin-bottom: 16px;
+  font-weight: 500;
+}
+
+.panel-blanco {
+  background: #ffffff;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  border: 1px solid #e2e8f0;
+}
+
+.panel-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.panel-top h2 {
+  margin: 0 0 4px;
+  font-size: 1.35rem;
+}
+
+.fecha-sync {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.acciones-top {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.btn-azul {
+  background: #1d4ed8;
+  color: #ffffff;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-rojo-suave {
+  background: #fee2e2;
+  color: #b91c1c;
+  border: none;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.metricas-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 18px;
+}
+
+.metrica-card {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 14px;
+  padding: 20px;
+}
+
+.metrica-icono {
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+
+.metrica-valor {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #1d4ed8;
+}
+
+.metrica-titulo {
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.metrica-detalle {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #64748b;
+}
+
+.barra-fondo {
+  height: 10px;
+  background: #cbd5e1;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-top: 12px;
+}
+
+.barra-progreso {
+  height: 100%;
+  background: #16a34a;
+  transition: width 0.3s ease;
+}
+
+.insignias-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 16px;
+}
+
+.insignia-card {
+  border-radius: 14px;
+  padding: 18px;
+  border: 1.5px solid #e2e8f0;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.insignia-card.desbloqueada {
+  background: #f0fdf4;
+  border-color: #86efac;
+}
+
+.insignia-card.bloqueada {
+  background: #f8fafc;
+  opacity: 0.65;
+  filter: grayscale(100%);
+}
+
+.insignia-estado {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+.badge-ok {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.badge-lock {
+  background: #e2e8f0;
+  color: #475569;
+}
+
+.insignia-icono {
+  font-size: 2.5rem;
+}
+
+.insignia-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.insignia-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  color: #475569;
+}
+
+.insignia-req {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #1d4ed8;
+}
+
+.tabla-reporte {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 18px;
+}
+
+.tabla-reporte th,
+.tabla-reporte td {
+  border: 1px solid #cbd5e1;
+  padding: 12px 14px;
+  text-align: left;
+}
+
+.tabla-reporte th {
+  background: #f1f5f9;
+}
+
+.bloque-observaciones {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bloque-observaciones textarea {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  padding: 10px;
+  font-family: inherit;
+  resize: vertical;
+}
+
+.solo-impresion {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  .solo-impresion {
+    display: block;
+    border: 1px solid #cbd5e1;
+    padding: 10px;
+    border-radius: 8px;
+  }
+  .panel-blanco {
+    box-shadow: none;
+    border: none;
+  }
+}

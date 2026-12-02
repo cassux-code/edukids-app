@@ -1,0 +1,178 @@
+<div class="edukids-modulo5">
+  <div class="header-modulo no-print">
+    <button type="button" class="btn-volver" (click)="volverInicio()">← Volver al inicio</button>
+    <h1>Módulo: Progreso, Logros y Gamificación</h1>
+    <p class="subtitulo">Panel de métricas, álbum de insignias y reporte de desempeño para padres y docentes.</p>
+  </div>
+
+  <div class="tabs-bar no-print">
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab === 'metricas'"
+      (click)="cambiarPestana('metricas')">
+      📊 Panel de Métricas
+    </button>
+
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab === 'insignias'"
+      (click)="cambiarPestana('insignias')">
+      🏅 Álbum de Insignias ({{ insigniasDesbloqueadas }}/{{ insignias.length }})
+    </button>
+
+    <button
+      type="button"
+      class="tab-btn"
+      [class.active]="activeTab === 'reporte'"
+      (click)="cambiarPestana('reporte')">
+      📄 Reporte de Desempeño (PDF)
+    </button>
+  </div>
+
+  <div *ngIf="mensajeEstado" class="alerta-estado no-print">
+    {{ mensajeEstado }}
+  </div>
+
+  <!-- PESTAÑA 1: MÉTRICAS Y ESTADÍSTICAS -->
+  <section *ngIf="activeTab === 'metricas'" class="panel-blanco">
+    <div class="panel-top">
+      <div>
+        <h2>Estadísticas de Uso del Estudiante</h2>
+        <span class="fecha-sync">Última sincronización: {{ metricas.ultimaActualizacion }}</span>
+      </div>
+
+      <div class="acciones-top">
+        <button type="button" class="btn-azul" (click)="simularActividadCompletada()">
+          + Registrar actividad (+3 ⭐)
+        </button>
+        <button type="button" class="btn-rojo-suave" (click)="reiniciarDatos()">
+          Reiniciar registro
+        </button>
+      </div>
+    </div>
+
+    <div class="metricas-grid">
+      <div class="metrica-card">
+        <div class="metrica-icono">⭐</div>
+        <div class="metrica-valor">{{ metricas.estrellasAcumuladas }}</div>
+        <div class="metrica-titulo">Estrellas Acumuladas</div>
+        <p class="metrica-detalle">Recompensas obtenidas en juegos y retos.</p>
+      </div>
+
+      <div class="metrica-card">
+        <div class="metrica-icono">⏱️</div>
+        <div class="metrica-valor">{{ metricas.tiempoJuegoMinutos }} min</div>
+        <div class="metrica-titulo">Tiempo de Juego</div>
+        <p class="metrica-detalle">Tiempo efectivo invertido en aprendizaje.</p>
+      </div>
+
+      <div class="metrica-card">
+        <div class="metrica-icono">🎯</div>
+        <div class="metrica-valor">{{ metricas.precisionPorcentaje }}%</div>
+        <div class="metrica-titulo">Porcentaje de Precisión</div>
+        <p class="metrica-detalle">{{ metricas.aciertosTotales }} aciertos de {{ metricas.intentosTotales }} intentos.</p>
+        <div class="barra-fondo">
+          <div class="barra-progreso" [style.width.%]="metricas.precisionPorcentaje"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 2: ÁLBUM DE INSIGNIAS Y LOGROS -->
+  <section *ngIf="activeTab === 'insignias'" class="panel-blanco">
+    <div class="panel-top">
+      <div>
+        <h2>Álbum de Insignias y Logros</h2>
+        <span class="fecha-sync">
+          Logros desbloqueados: <strong>{{ insigniasDesbloqueadas }} de {{ insignias.length }}</strong>
+        </span>
+      </div>
+    </div>
+
+    <div class="insignias-grid">
+      <div
+        *ngFor="let item of insignias"
+        class="insignia-card"
+        [class.desbloqueada]="item.desbloqueada"
+        [class.bloqueada]="!item.desbloqueada">
+
+        <div class="insignia-estado">
+          <span class="badge" [class.badge-ok]="item.desbloqueada" [class.badge-lock]="!item.desbloqueada">
+            {{ item.desbloqueada ? '✔ Desbloqueada' : '🔒 Bloqueada' }}
+          </span>
+        </div>
+
+        <div class="insignia-icono">{{ item.icono }}</div>
+        <h3>{{ item.titulo }}</h3>
+        <p class="insignia-desc">{{ item.descripcion }}</p>
+        <div class="insignia-req">Meta: {{ item.requisito }}</div>
+        <small *ngIf="item.desbloqueada && item.fechaDesbloqueo" class="insignia-fecha">
+          Obtenida el {{ item.fechaDesbloqueo }}
+        </small>
+      </div>
+    </div>
+  </section>
+
+  <!-- PESTAÑA 3: REPORTE PARA PADRES Y MAESTROS -->
+  <section *ngIf="activeTab === 'reporte'" class="panel-blanco area-impresion">
+    <div class="panel-top">
+      <div>
+        <h2>Reporte Individual de Desempeño — EduKids</h2>
+        <p class="fecha-sync">
+          <strong>Estudiante:</strong> {{ metricas.nombreEstudiante }} &nbsp;|&nbsp;
+          <strong>Fecha de emisión:</strong> {{ metricas.ultimaActualizacion }}
+        </p>
+      </div>
+
+      <button type="button" class="btn-azul no-print" (click)="exportarReportePDF()">
+        🖨️ Exportar a PDF / Imprimir
+      </button>
+    </div>
+
+    <table class="tabla-reporte">
+      <thead>
+        <tr>
+          <th>Indicador Evaluado</th>
+          <th>Resultado Actual</th>
+          <th>Estado / Valoración</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>Estrellas Acumuladas</td>
+          <td><strong>{{ metricas.estrellasAcumuladas }} ⭐</strong></td>
+          <td>{{ metricas.estrellasAcumuladas >= 15 ? 'Desempeño Sobresaliente' : 'En Progreso Activo' }}</td>
+        </tr>
+        <tr>
+          <td>Tiempo de Juego</td>
+          <td><strong>{{ metricas.tiempoJuegoMinutos }} minutos</strong></td>
+          <td>{{ metricas.tiempoJuegoMinutos >= 15 ? 'Constancia Óptima' : 'Práctica Inicial' }}</td>
+        </tr>
+        <tr>
+          <td>Porcentaje de Precisión</td>
+          <td><strong>{{ metricas.precisionPorcentaje }}%</strong> ({{ metricas.aciertosTotales }}/{{ metricas.intentosTotales }})</td>
+          <td>{{ metricas.precisionPorcentaje >= 80 ? 'Comprensión Alta' : 'Requiere Refuerzo Guiado' }}</td>
+        </tr>
+        <tr>
+          <td>Insignias Desbloqueadas</td>
+          <td><strong>{{ insigniasDesbloqueadas }} de {{ insignias.length }}</strong></td>
+          <td>{{ insigniasDesbloqueadas === insignias.length ? 'Álbum Completado' : 'Logros en Curso' }}</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="bloque-observaciones">
+      <label for="obsDocente"><strong>Observaciones para Padres y Maestros:</strong></label>
+      <textarea
+        id="obsDocente"
+        rows="3"
+        class="no-print"
+        [(ngModel)]="observacionDocente"
+        placeholder="Escribe una observación pedagógica...">
+      </textarea>
+      <p class="solo-impresion">{{ observacionDocente }}</p>
+    </div>
+  </section>
+</div>

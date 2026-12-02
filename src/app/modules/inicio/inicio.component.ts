@@ -45,8 +45,14 @@ export class InicioComponent {
           descripcion: 'Configura actividades, metas, figuras geométricas y revisa el avance del estudiante.',
           boton: 'Gestionar Módulo',
           ruta: '/docente-matematicas'
+        },
+        {
+          icono: '/images/icono-edukids_DArtes.png',
+          titulo: 'Módulo Docente: Arte y Sonidos',
+          descripcion: 'Configura el lienzo, retos de dibujo, melodías y sonidos, y revisa los dibujos del estudiante.',
+          boton: 'Gestionar Módulo',
+          ruta: '/docente-arte'
         }
-        
       ];
     }
 
@@ -79,7 +85,7 @@ export class InicioComponent {
           ruta: '/estudiante-matematicas'
         },
         {
-          icono: '🎨',
+          icono: '/images/icono-edukids_EArtes.png',
           titulo: 'Módulo: Arte y Sonidos',
           descripcion: 'Lienzo de dibujo digital mágico, xilófono y sonidos de animales.',
           boton: '¡Crear!',
