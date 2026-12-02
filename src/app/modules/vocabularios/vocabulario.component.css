@@ -3,64 +3,87 @@
  * se hereden por CSS custom properties hacia todos los componentes hijos
  * (abecedario, flashcards, juegos, panel docente, shared/*), sin tocar
  * los estilos globales del proyecto (src/styles.css permanece intacto).
+ *
+ * La paleta y la estructura (cabecera centrada, pestañas en píldora, tarjeta
+ * blanca) se alinean con el módulo de Matemáticas para dar coherencia visual.
  */
 :host {
   display: block;
   font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
   width: 100%;
 
-  --vocab-color-primario: #7c3aed;
-  --vocab-color-primario-sombra: #5b21b6;
-  --vocab-color-secundario: #fb923c;
+  --vocab-color-primario: #0284c7;
+  --vocab-color-primario-sombra: #0369a1;
+  --vocab-color-secundario: #f59e0b;
   --vocab-color-exito: #10b981;
   --vocab-color-alerta: #ef4444;
-  --vocab-color-texto: #1e1b4b;
-  --vocab-color-borde: #1e1b4b;
-  --vocab-color-superficie: #fff7ed;
+  --vocab-color-texto: #1e293b;
+  --vocab-color-borde: #0f172a;
+  --vocab-color-superficie: #f0f9ff;
   --vocab-color-foco: #fbbf24;
-  --vocab-radio: 20px;
+  --vocab-radio: 24px;
 }
 
 .vocab-module-container {
-  background: linear-gradient(135deg, #f5f3ff 0%, #fff7ed 100%);
-  border: 4px solid var(--vocab-color-primario);
-  border-radius: var(--vocab-radio);
   padding: 2rem;
-  box-shadow: 0 10px 25px rgba(124, 58, 237, 0.12);
   color: var(--vocab-color-texto);
   box-sizing: border-box;
   width: 100%;
   max-width: 100%;
 }
 
-.vocab-topbar {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 1rem;
-  border-bottom: 2px solid #e9d5ff;
+/* Control y libertad del usuario (Nielsen #3): botón grande y siempre visible */
+.vocab-volver-btn {
+  min-height: 48px;
+  background-color: transparent;
+  border: none;
+  color: var(--vocab-color-primario);
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  margin-bottom: 0.5rem;
+}
+
+.vocab-volver-btn:hover {
+  background-color: var(--vocab-color-superficie);
+}
+
+.vocab-volver-btn:focus-visible,
+.vocab-chip-toggle:focus-visible,
+.vocab-control-voz select:focus-visible,
+.vocab-tab-btn:focus-visible {
+  outline: 3px solid var(--vocab-color-foco);
+  outline-offset: 2px;
+}
+
+.vocab-header {
+  border-bottom: 2px solid #e2e8f0;
   padding-bottom: 1rem;
   margin-bottom: 1.25rem;
+  text-align: center;
 }
 
 .vocab-titulo {
   margin: 0;
   font-size: 1.6rem;
   font-weight: 800;
+  color: var(--vocab-color-texto);
 }
 
 .vocab-subtitulo {
   margin: 0.25rem 0 0;
-  font-size: 0.85rem;
-  color: #6d28d9;
+  font-size: 0.9rem;
+  color: #475569;
 }
 
 .vocab-controles {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   align-items: center;
   gap: 0.6rem;
+  margin-bottom: 1.25rem;
 }
 
 .vocab-control-voz {
@@ -77,66 +100,52 @@
   border: 2px solid var(--vocab-color-borde);
   border-radius: 14px;
   background: #ffffff;
+  color: var(--vocab-color-borde);
   font-weight: 700;
   font-size: 0.85rem;
   cursor: pointer;
 }
 
-.vocab-chip-toggle:focus-visible,
-.vocab-control-voz select:focus-visible {
-  outline: 3px solid var(--vocab-color-foco);
-  outline-offset: 2px;
-}
-
-.vocab-tabs-row {
+/* Pestañas (mismo aspecto que .math-tab-btn) */
+.vocab-tabs {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 1.5rem;
-}
-
-/* Control y libertad del usuario (Nielsen #3): botón grande y siempre visible */
-.vocab-volver-btn {
-  min-height: 56px;
-  background-color: #ffffff;
-  border: 2px solid var(--vocab-color-borde);
-  padding: 0.6rem 1.2rem;
-  border-radius: 16px;
-  font-weight: 800;
-  cursor: pointer;
-  box-shadow: 0 4px 0px rgba(0, 0, 0, 0.15);
-}
-
-.vocab-volver-btn:focus-visible {
-  outline: 3px solid var(--vocab-color-foco);
-  outline-offset: 2px;
-}
-
-.vocab-tabs {
-  flex: 1 1 auto;
-  gap: 0.5rem;
-  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+  margin-bottom: 1.75rem;
 }
 
 .vocab-tab-btn {
   min-height: 48px;
-  display: flex;
-  align-items: center;
+  background-color: #ffffff;
+  color: var(--vocab-color-borde);
+  border: 2px solid var(--vocab-color-borde);
+  padding: 0.65rem 1.2rem;
+  border-radius: 16px;
   font-weight: 700;
-  color: var(--vocab-color-texto);
+  font-size: 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.15);
+  transition: all 0.12s ease;
+  text-align: center;
 }
 
-.vocab-tab-btn.active {
-  background-color: var(--vocab-color-primario) !important;
-  color: #ffffff !important;
+.vocab-tab-btn.active-tab {
+  background: var(--vocab-color-primario);
+  color: #ffffff;
+  border-color: var(--vocab-color-primario);
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.15);
 }
 
+/* Tarjeta principal (mismo aspecto que .math-card) */
 .vocab-contenido {
   background: #ffffff;
   border-radius: var(--vocab-radio);
-  padding: 1.5rem;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.05);
+  padding: 2rem;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+  box-sizing: border-box;
+  width: 100%;
 }
 
 /* Respeta la preferencia del sistema y además permite desactivarlo manualmente */
@@ -165,23 +174,18 @@
 @media screen and (max-width: 480px) {
   .vocab-module-container {
     padding: 0.75rem;
-    border-radius: 16px;
   }
 
   .vocab-titulo {
     font-size: 1.3rem;
   }
 
-  .vocab-tabs-row {
+  .vocab-tabs {
     flex-direction: column;
     align-items: stretch;
   }
 
   .vocab-volver-btn {
     width: 100%;
-  }
-
-  .vocab-tab-btn {
-    flex: 1 1 100%;
   }
 }

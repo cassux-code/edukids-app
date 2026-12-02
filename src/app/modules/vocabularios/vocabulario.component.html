@@ -1,53 +1,52 @@
 <div class="vocab-module-container" [class.vocab-reducir-movimiento]="reducirMovimiento">
-  <!-- BARRA SUPERIOR: título + controles de accesibilidad (Nielsen #7) -->
-  <div class="vocab-topbar">
-    <div>
-      <h2 class="vocab-titulo">📚 Módulo: Vocabulario y Lectoescritura</h2>
-      <p class="vocab-subtitulo">Letras, sonidos y palabras a través del juego</p>
-    </div>
+  <!-- Control y libertad del usuario (Nielsen #3): volver siempre visible -->
+  <button type="button" class="vocab-volver-btn" (click)="onVolverMenu()">← Volver al inicio</button>
 
-    <div class="vocab-controles" role="group" aria-label="Preferencias de accesibilidad">
-      <label class="vocab-control-voz">
-        🔊 Velocidad voz
-        <select (change)="cambiarVelocidadVoz($any($event.target).value)" class="form-select form-select-sm">
-          <option value="0.7">Lenta</option>
-          <option value="0.95" selected>Normal</option>
-          <option value="1.2">Rápida</option>
-        </select>
-      </label>
+  <div class="vocab-header">
+    <h2 class="vocab-titulo">📚 Módulo: Vocabulario y Lectoescritura</h2>
+    <p class="vocab-subtitulo">Letras, sonidos y palabras a través del juego</p>
+  </div>
 
-      <button
-        type="button"
-        class="vocab-chip-toggle"
-        [attr.aria-pressed]="reducirMovimiento"
-        (click)="toggleReducirMovimiento()"
-      >
-        🎞️ {{ reducirMovimiento ? 'Animaciones: Off' : 'Animaciones: On' }}
-      </button>
+  <!-- Preferencias de accesibilidad (Nielsen #7) -->
+  <div class="vocab-controles" role="group" aria-label="Preferencias de accesibilidad">
+    <label class="vocab-control-voz">
+      🔊 Velocidad voz
+      <select (change)="cambiarVelocidadVoz($any($event.target).value)" class="form-select form-select-sm">
+        <option value="0.7">Lenta</option>
+        <option value="0.95" selected>Normal</option>
+        <option value="1.2">Rápida</option>
+      </select>
+    </label>
 
-      <button type="button" class="vocab-chip-toggle" (click)="toggleModoDocente()">
-        {{ modoDocente ? '🧒 Volver a modo niño' : '👩‍🏫 Panel Docente' }}
-      </button>
-    </div>
+    <button
+      type="button"
+      class="vocab-chip-toggle"
+      [attr.aria-pressed]="reducirMovimiento"
+      (click)="toggleReducirMovimiento()"
+    >
+      🎞️ {{ reducirMovimiento ? 'Animaciones: Off' : 'Animaciones: On' }}
+    </button>
+
+    <button type="button" class="vocab-chip-toggle" (click)="toggleModoDocente()">
+      {{ modoDocente ? '🧒 Volver a modo niño' : '👩‍🏫 Panel Docente' }}
+    </button>
   </div>
 
   <app-mascota-guia [mensaje]="mensajeBienvenida" (escuchar)="repetirBienvenida()"></app-mascota-guia>
 
-  <!-- Control y libertad del usuario (Nielsen #3): volver siempre visible -->
-  <div class="vocab-tabs-row">
-    <button type="button" class="vocab-volver-btn" (click)="onVolverMenu()">🏠 Menú Principal</button>
-
-    <nav class="nav nav-pills vocab-tabs" *ngIf="!modoDocente" role="tablist" aria-label="Secciones del módulo">
-      <button type="button" class="nav-link vocab-tab-btn" [class.active]="tabActiva === 'abecedario'" (click)="cambiarTab('abecedario')">
-        🔡 Abecedario
-      </button>
-      <button type="button" class="nav-link vocab-tab-btn" [class.active]="tabActiva === 'flashcards'" (click)="cambiarTab('flashcards')">
-        🃏 Flashcards
-      </button>
-      <button type="button" class="nav-link vocab-tab-btn" [class.active]="tabActiva === 'juegos'" (click)="cambiarTab('juegos')">
-        🎮 Juegos
-      </button>
-    </nav>
+  <!-- Pestañas centradas, mismo patrón que el resto de módulos de alumno -->
+  <div class="vocab-tabs" *ngIf="!modoDocente" role="tablist" aria-label="Secciones del módulo">
+    <button
+      *ngFor="let tab of tabs"
+      type="button"
+      role="tab"
+      class="vocab-tab-btn"
+      [class.active-tab]="tabActiva === tab.id"
+      [attr.aria-selected]="tabActiva === tab.id"
+      (click)="cambiarTab(tab.id)"
+    >
+      {{ tab.emoji }} {{ tab.label }}
+    </button>
   </div>
 
   <div class="vocab-contenido">
