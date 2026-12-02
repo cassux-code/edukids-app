@@ -1,5 +1,6 @@
-import { Component, EventEmitter, Output } from '@angular/core';
+import { Component, EventEmitter, OnDestroy, Output } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 import { ContenidosService } from './services/contenidos.service';
 import { MascotaGuiaComponent } from './shared/mascota-guia/mascota-guia.component';
 import { AbecedarioComponent } from './abecedario/abecedario.component';
@@ -8,6 +9,12 @@ import { JuegosComponent } from './juegos/juegos.component';
 import { PanelDocenteComponent } from './panel-docente/panel-docente.component';
 
 type VocabTab = 'abecedario' | 'flashcards' | 'juegos' | 'docente';
+
+interface VocabTabConfig {
+  id: Exclude<VocabTab, 'docente'>;
+  emoji: string;
+  label: string;
+}
 
 const INTRO_VISTA_KEY = 'vocab_intro_vista_modulo';
 
@@ -25,16 +32,30 @@ const INTRO_VISTA_KEY = 'vocab_intro_vista_modulo';
   templateUrl: './vocabulario.component.html',
   styleUrls: ['./vocabulario.component.css'],
 })
-export class VocabularioComponent {
+export class VocabularioComponent implements OnDestroy {
   @Output() volver = new EventEmitter<void>();
+
+  /** Pestañas del alumno; mismo patrón de lista que el módulo de Matemáticas. */
+  readonly tabs: VocabTabConfig[] = [
+    { id: 'abecedario', emoji: '🔡', label: 'Abecedario' },
+    { id: 'flashcards', emoji: '🃏', label: 'Flashcards' },
+    { id: 'juegos', emoji: '🎮', label: 'Juegos' },
+  ];
 
   tabActiva: VocabTab = 'abecedario';
   modoDocente = false;
   reducirMovimiento = false;
   mensajeBienvenida = '';
 
-  constructor(public contenidos: ContenidosService) {
+  constructor(
+    public contenidos: ContenidosService,
+    private router: Router,
+  ) {
     this.mostrarBienvenidaSiEsNueva();
+  }
+
+  ngOnDestroy(): void {
+    this.detenerVoz();
   }
 
   private mostrarBienvenidaSiEsNueva(): void {
@@ -46,6 +67,12 @@ export class VocabularioComponent {
       }
     } catch {
       this.mensajeBienvenida = '¡Hola! Soy Tucán, tu guía de Vocabulario.';
+    }
+  }
+
+  private detenerVoz(): void {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
     }
   }
 
@@ -77,7 +104,15 @@ export class VocabularioComponent {
     this.contenidos.speak(this.mensajeBienvenida || 'Bienvenido al módulo de Vocabulario.');
   }
 
+  /**
+   * Antes solo emitía `volver`, que nadie escucha porque el módulo se carga
+   * por ruta (/vocabularios): el botón no hacía nada. Ahora corta la voz y
+   * navega al inicio, igual que Matemáticas; el evento se conserva por si el
+   * componente se usa embebido.
+   */
   onVolverMenu(): void {
+    this.detenerVoz();
     this.volver.emit();
+    this.router.navigate(['/inicio']);
   }
 }
