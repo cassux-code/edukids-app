@@ -45,7 +45,7 @@ export class InicioComponent {
           descripcion: 'Configura actividades, metas, figuras geométricas y revisa el avance del estudiante.',
           boton: 'Gestionar Módulo',
           ruta: '/docente-matematicas'
-        }
+        },
         {
           icono: '/images/icono-edukids_DArtes.png',
           titulo: 'Módulo Docente: Arte y Sonidos',
