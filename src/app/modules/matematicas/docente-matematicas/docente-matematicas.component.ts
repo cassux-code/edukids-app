@@ -8,6 +8,7 @@ import {
   MathModuleConfig,
   MathTabConfig,
   MathVideoResource,
+  ProgressByStudent,
   StudentProgressSnapshot,
   TeacherShapeItem
 } from '../../../services/matematicas-config.service';
@@ -26,6 +27,8 @@ export class DocenteMatematicasComponent implements OnInit {
 
   config!: MathModuleConfig;
   progress!: StudentProgressSnapshot;
+  progresosPorAlumno: ProgressByStudent = {};
+  selectedStudentId: string = '';
   statusMessage: string = '';
 
   // Nuevo video de apoyo
@@ -79,7 +82,30 @@ export class DocenteMatematicasComponent implements OnInit {
 
   ngOnInit(): void {
     this.config = this.configService.getConfig();
-    this.progress = this.configService.getStudentProgress();
+    this.cargarProgresoDocente();
+  }
+
+  get studentIds(): string[] {
+    return Object.keys(this.progresosPorAlumno);
+  }
+
+  private cargarProgresoDocente(preferStudentId?: string): void {
+    this.progresosPorAlumno = this.configService.getAllStudentsProgress();
+    const ids = this.studentIds;
+
+    if (preferStudentId && ids.includes(preferStudentId)) {
+      this.selectedStudentId = preferStudentId;
+    } else if (!this.selectedStudentId || !ids.includes(this.selectedStudentId)) {
+      this.selectedStudentId = ids[ids.length - 1] ?? '';
+    }
+
+    this.progress = this.configService.getStudentProgress(this.selectedStudentId);
+  }
+
+  seleccionarAlumnoProgreso(studentId: string): void {
+    this.selectedStudentId = studentId;
+    this.progress = this.configService.getStudentProgress(studentId);
+    this.statusMessage = '';
   }
 
   onVolverInicio(): void {
@@ -90,7 +116,7 @@ export class DocenteMatematicasComponent implements OnInit {
     this.activeSection = section;
     this.statusMessage = '';
     if (section === 'progress') {
-      this.progress = this.configService.getStudentProgress();
+      this.cargarProgresoDocente(this.selectedStudentId);
     }
   }
 
@@ -243,10 +269,13 @@ export class DocenteMatematicasComponent implements OnInit {
     this.persist(`Figura "${removed.name}" eliminada.`);
   }
 
-  reiniciarProgresoEstudiante(): void {
-    this.configService.clearStudentProgress();
-    this.progress = this.configService.getStudentProgress();
-    this.statusMessage = 'Registro de avance del estudiante reiniciado.';
+  reiniciarProgresoEstudiante(studentId?: string): void {
+    const targetId = studentId || this.selectedStudentId || undefined;
+    this.configService.clearStudentProgress(targetId);
+    this.cargarProgresoDocente(targetId);
+    this.statusMessage = targetId
+      ? `Registro de avance reiniciado para "${targetId}".`
+      : 'Registro de avance de estudiantes reiniciado.';
   }
 
   getPercentage(score: number): number {
