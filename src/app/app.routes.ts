@@ -82,6 +82,12 @@ export const routes: Routes = [
     data: { roles: ['maestro'] }
   },
 
+  { 
+    path: 'docente-arte', 
+    component: DocenteArteComponent, 
+    canActivate: [authGuard, rolGuard('maestro')] 
+  },
+
   {
     path: 'perfiles-roles',
     component: PerfilesRolesComponent,
