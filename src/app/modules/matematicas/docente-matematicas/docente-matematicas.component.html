@@ -296,15 +296,35 @@
     </div>
   </section>
 
-  <!-- 4. PROGRESO DEL ESTUDIANTE -->
+<!-- 4. PROGRESO DEL ESTUDIANTE -->
   <section *ngIf="activeSection === 'progress'" class="docente-panel">
     <div class="avance-top">
       <div>
-        <h2>Seguimiento del Estudiante</h2>
-        <p class="docente-muted">Última sincronización: {{ progress.lastUpdated }}</p>
+        <h2>Seguimiento de Estudiantes</h2>
+        <p class="docente-muted" *ngIf="selectedStudentId">
+          Alumno: <strong>{{ selectedStudentId }}</strong> · Última sincronización: {{ progress.lastUpdated }}
+        </p>
+        <p class="docente-muted" *ngIf="!selectedStudentId">
+          Aún no hay registros de avance de alumnos.
+        </p>
       </div>
-      <button type="button" class="btn-quitar" (click)="reiniciarProgresoEstudiante()">
+      <button
+        *ngIf="selectedStudentId"
+        type="button"
+        class="btn-quitar"
+        (click)="reiniciarProgresoEstudiante(selectedStudentId)">
         Reiniciar registro
+      </button>
+    </div>
+
+    <div *ngIf="studentIds.length > 0" class="botones-barra" style="margin-bottom: 1rem;">
+      <button
+        *ngFor="let alumnoId of studentIds"
+        type="button"
+        class="docente-nav-btn"
+        [class.is-active]="selectedStudentId === alumnoId"
+        (click)="seleccionarAlumnoProgreso(alumnoId)">
+        👦 {{ alumnoId }}
       </button>
     </div>
 

@@ -2,6 +2,7 @@ import { Component, Inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { Router } from '@angular/router';
+import { AuthService } from '../../../services/auth.service';
 import {
   MatematicasConfigService,
   MathModuleConfig,
@@ -25,13 +26,18 @@ export class EstudianteMatematicasComponent implements OnInit {
   constructor(
     private router: Router,
     private sanitizer: DomSanitizer,
+    private authService: AuthService,
     @Inject(MatematicasConfigService) private configService: MatematicasConfigService
   ) {}
+
+  private getStudentId(): string {
+    return this.authService.idUsuario() || this.authService.nombreUsuario() || 'invitado';
+  }
 
   ngOnInit(): void {
     this.config = this.configService.getConfig();
 
-    const savedProgress = this.configService.getStudentProgress();
+    const savedProgress = this.configService.getStudentProgress(this.getStudentId());
     this.sumsScore = Math.min(savedProgress.sumsScore || 0, this.config.goalPerActivity);
     this.subtractionsScore = Math.min(savedProgress.subtractionsScore || 0, this.config.goalPerActivity);
     this.countScore = Math.min(savedProgress.countScore || 0, this.config.goalPerActivity);
@@ -193,7 +199,7 @@ export class EstudianteMatematicasComponent implements OnInit {
   }
 
   private syncProgressWithTeacher(): void {
-    this.configService.saveStudentProgress({
+    this.configService.saveStudentProgress(this.getStudentId(), {
       sumsScore: this.sumsScore,
       subtractionsScore: this.subtractionsScore,
       countScore: this.countScore,
