@@ -106,10 +106,17 @@ export const routes: Routes = [
     data: { roles: ['padre'] }
   },
 
+  {
+  path: 'progreso',
+  loadComponent: () =>
+    import('./components/progreso-gamificacion/progreso-gamificacion.component')
+      .then(m => m.ProgresoGamificacionComponent)
+  },
+
   // Rutas inexistentes
   {
     path: '**',
     redirectTo: 'login'
-  }
+  },
 
 ];
