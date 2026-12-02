@@ -2,57 +2,174 @@
   <a routerLink="/inicio" class="volver">← Volver al inicio</a>
   <h2>🎨 Arte, Dibujo y Sonidos</h2>
 
-  <!-- LIENZO -->
-  <div class="panel">
-    <h3>Lienzo de dibujo mágico</h3>
+  <!-- MENÚ DEL MÓDULO -->
+  <nav class="menu" aria-label="Secciones de Arte y Sonidos">
+    @for (t of pestanasVisibles(); track t.id) {
+      <button type="button" [class.activa]="pestana() === t.id" (click)="cambiarPestana(t.id)">
+        <span class="menu-ico">{{ t.icono }}</span> {{ t.texto }}
+        @if (t.id === 'galeria') {
+          <span class="contador">{{ galeria().length }}</span>
+        }
+      </button>
+    }
+  </nav>
 
-    <div class="herramientas">
-      <label>Color
-        <input type="color" [value]="color()" (input)="cambiarColor($event)">
-      </label>
+  @if (pestana() === null) {
+    <div class="panel vacio">Tu maestro aún no activó herramientas en este módulo. ¡Vuelve pronto! 🌈</div>
+  }
 
-      <label>Grosor: {{ grosor() }}px
-        <input type="range" min="1" max="40" [value]="grosor()" (input)="cambiarGrosor($event)">
-      </label>
+  <!-- ============ LIENZO ============ -->
+  @if (config().pestanas.lienzo) {
+    <div class="panel" [hidden]="pestana() !== 'lienzo'">
+      <h3>Lienzo de dibujo mágico</h3>
 
-      <button type="button" [class.activo]="borrador()" (click)="borrador.set(!borrador())">🧽 Borrador</button>
-      <button type="button" (click)="limpiar()">🗑️ Limpiar</button>
-      <button type="button" class="primario" (click)="descargar()">⬇️ Descargar</button>
-    </div>
+      <!-- Reto de dibujo propuesto por el docente -->
+      <div class="reto" [class.sin-reto]="!retoActual()">
+        @if (retoActual(); as r) {
+          <span class="reto-emoji">{{ r.emoji }}</span>
+          <div class="reto-texto">
+            <strong>Reto: {{ r.titulo }}</strong>
+            <small>{{ r.descripcion }}</small>
+          </div>
+          <button type="button" (click)="nuevoReto()">🎲 Otro reto</button>
+          <button type="button" (click)="quitarReto()">✖ Dibujo libre</button>
+        } @else {
+          <div class="reto-texto">
+            <strong>Dibujo libre</strong>
+            <small>Dibuja lo que quieras o pide una idea.</small>
+          </div>
+          @if (retosActivos().length > 0) {
+            <button type="button" class="primario" (click)="nuevoReto()">🎲 Dame un reto</button>
+          }
+        }
+      </div>
 
-    <canvas #lienzo width="900" height="500"
-            (pointerdown)="empezar($event)"
-            (pointermove)="mover($event)"
-            (pointerup)="terminar()"
-            (pointerleave)="terminar()"></canvas>
-  </div>
+      <div class="herramientas">
+        <div class="paleta" role="group" aria-label="Colores">
+          @for (c of config().colores; track c) {
+            <button type="button" class="color" [style.background]="c"
+                    [class.elegido]="color() === c && !borrador()"
+                    [attr.aria-label]="'Color ' + c" (click)="elegirColor(c)"></button>
+          }
+          <label class="color-libre" title="Otro color">
+            <input type="color" [value]="color()" (input)="cambiarColor($event)">
+          </label>
+        </div>
 
-  <!-- XILÓFONO -->
-  <div class="panel">
-    <h3>Xilófono mágico</h3>
-    <div class="xilofono">
-      @for (n of notas; track $index) {
-        <button type="button" class="tecla"
-                [class.sonando]="notaActiva() === $index"
-                [style.background]="n.color"
-                [style.height.px]="190 - $index * 8"
-                (click)="tocarNota($index)">
-          {{ n.nombre }}
-        </button>
+        <label class="grosor">Grosor: {{ grosor() }}px
+          <input type="range" min="1" [max]="config().grosorMax" [value]="grosor()" (input)="cambiarGrosor($event)">
+        </label>
+      </div>
+
+      <div class="acciones">
+        @if (config().permitirBorrador) {
+          <button type="button" [class.activo]="borrador()" (click)="alternarBorrador()">🧽 Borrador</button>
+        }
+        <button type="button" [disabled]="!puedeDeshacer()" (click)="deshacer()">↩️ Deshacer</button>
+        <button type="button" (click)="limpiar()">🗑️ Limpiar</button>
+        @if (config().pestanas.galeria) {
+          <button type="button" class="primario" (click)="guardarEnGaleria()">💾 Guardar en mis dibujos</button>
+        }
+        <button type="button" (click)="descargar()">⬇️ Descargar</button>
+      </div>
+
+      @if (mensajeLienzo()) {
+        <p class="mensaje" role="status">{{ mensajeLienzo() }}</p>
       }
-    </div>
-  </div>
 
-  <!-- EFECTOS -->
-  <div class="panel">
-    <h3>Sonidos de la naturaleza y animales</h3>
-    <div class="efectos">
-      @for (ef of efectos; track ef.nombre) {
-        <button type="button" class="efecto" (click)="reproducirEfecto(ef)">
-          <span class="ico">{{ ef.icono }}</span>
-          {{ ef.nombre }}
-        </button>
-      }
+      <canvas #lienzo width="900" height="500"
+              (pointerdown)="empezar($event)"
+              (pointermove)="mover($event)"
+              (pointerup)="terminar()"
+              (pointerleave)="terminar()"></canvas>
     </div>
-  </div>
+  }
+
+  <!-- ============ XILÓFONO ============ -->
+  @if (config().pestanas.xilofono) {
+    <div class="panel" [hidden]="pestana() !== 'xilofono'">
+      <h3>Xilófono mágico</h3>
+
+      <div class="melodias">
+        <button type="button" [class.activa]="!melodiaActual()" (click)="elegirMelodia(null)">🎵 Tocar libre</button>
+        @for (m of melodiasActivas(); track m.id) {
+          <button type="button" [class.activa]="melodiaActual()?.id === m.id" (click)="elegirMelodia(m)">
+            {{ m.emoji }} {{ m.nombre }}
+          </button>
+        }
+      </div>
+
+      @if (melodiaActual(); as mel) {
+        <div class="guia" aria-live="polite">
+          <span>Toca en orden:</span>
+          @for (n of mel.notas; track $index) {
+            <span class="ficha" [class.hecha]="$index < pasoMelodia()" [class.siguiente]="$index === pasoMelodia()">
+              {{ nombreNota(n) }}
+            </span>
+          }
+        </div>
+      }
+
+      @if (mensajeMelodia()) {
+        <p class="mensaje" role="status">{{ mensajeMelodia() }}</p>
+      }
+
+      <div class="xilofono">
+        @for (n of notas; track $index) {
+          <button type="button" class="tecla"
+                  [class.sonando]="notaActiva() === $index"
+                  [class.sugerida]="teclaSugerida($index)"
+                  [class.error]="errorTecla() === $index"
+                  [style.background]="n.color"
+                  [style.height.px]="190 - $index * 8"
+                  (click)="tocarNota($index)">
+            {{ n.nombre }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ============ SONIDOS ============ -->
+  @if (config().pestanas.sonidos) {
+    <div class="panel" [hidden]="pestana() !== 'sonidos'">
+      <h3>Sonidos de la naturaleza y animales</h3>
+      @if (efectosVisibles().length === 0) {
+        <p class="vacio-texto">Tu maestro aún no activó sonidos.</p>
+      }
+      <div class="efectos">
+        @for (ef of efectosVisibles(); track ef.id) {
+          <button type="button" class="efecto" [class.sonando]="efectoSonando() === ef.id" (click)="reproducirEfecto(ef)">
+            <span class="ico">{{ ef.icono }}</span>
+            {{ ef.nombre }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ============ GALERÍA ============ -->
+  @if (config().pestanas.galeria) {
+    <div class="panel" [hidden]="pestana() !== 'galeria'">
+      <h3>Mis dibujos</h3>
+      @if (galeria().length === 0) {
+        <p class="vacio-texto">Aún no has guardado dibujos. ¡Ve a "Dibujar" y crea uno! 🖌️</p>
+      }
+      <div class="galeria">
+        @for (d of galeria(); track d.id) {
+          <figure class="dibujo">
+            <img [src]="d.imagen" [alt]="'Dibujo: ' + d.reto">
+            <figcaption>
+              <strong>{{ d.reto }}</strong>
+              <small>{{ d.fecha | date: 'dd/MM/yyyy HH:mm' }}</small>
+            </figcaption>
+            <div class="dibujo-acciones">
+              <button type="button" (click)="descargarDibujo(d.imagen)" aria-label="Descargar dibujo">⬇️</button>
+              <button type="button" (click)="eliminarDibujo(d.id)" aria-label="Eliminar dibujo">🗑️</button>
+            </div>
+          </figure>
+        }
+      </div>
+    </div>
+  }
 </section>

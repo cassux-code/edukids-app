@@ -1,0 +1,205 @@
+<section class="docente">
+  <header class="encabezado">
+    <div>
+      <h2>🎨 Módulo Docente: Arte y Sonidos</h2>
+      <p>Configura las herramientas, retos y sonidos que verá el estudiante y revisa su avance.</p>
+    </div>
+    <a routerLink="/inicio" class="volver">← Volver al inicio</a>
+  </header>
+
+  <nav class="menu" aria-label="Secciones del panel docente">
+    <button type="button" [class.activa]="seccion() === 'herramientas'" (click)="cambiarSeccion('herramientas')">🛠️ Herramientas</button>
+    <button type="button" [class.activa]="seccion() === 'retos'" (click)="cambiarSeccion('retos')">🎯 Retos de dibujo</button>
+    <button type="button" [class.activa]="seccion() === 'melodias'" (click)="cambiarSeccion('melodias')">🎼 Melodías</button>
+    <button type="button" [class.activa]="seccion() === 'sonidos'" (click)="cambiarSeccion('sonidos')">🔊 Sonidos</button>
+    <button type="button" [class.activa]="seccion() === 'avance'" (click)="cambiarSeccion('avance')">📈 Avance del estudiante</button>
+  </nav>
+
+  @if (mensaje()) {
+    <p class="mensaje" role="status">{{ mensaje() }}</p>
+  }
+
+  <!-- ============ HERRAMIENTAS ============ -->
+  @if (seccion() === 'herramientas') {
+    <article class="panel">
+      <h3>Secciones visibles para el estudiante</h3>
+      <div class="lista-switch">
+        @for (p of pestanasLista; track p.id) {
+          <label class="switch-fila">
+            <input type="checkbox" [(ngModel)]="draft.pestanas[p.id]">
+            <span class="ico">{{ p.icono }}</span>
+            <span class="txt"><strong>{{ p.texto }}</strong><small>{{ p.ayuda }}</small></span>
+          </label>
+        }
+      </div>
+    </article>
+
+    <article class="panel">
+      <h3>Opciones del lienzo</h3>
+      <div class="campo">
+        <label for="grosor">Grosor máximo del pincel: <strong>{{ draft.grosorMax }}px</strong></label>
+        <input id="grosor" type="range" min="5" max="60" [(ngModel)]="draft.grosorMax">
+      </div>
+      <label class="switch-fila">
+        <input type="checkbox" [(ngModel)]="draft.permitirBorrador">
+        <span class="ico">🧽</span>
+        <span class="txt"><strong>Permitir borrador</strong><small>Si lo desactivas, el alumno solo podrá usar "Deshacer" y "Limpiar".</small></span>
+      </label>
+
+      <h4>Paleta de colores</h4>
+      <div class="paleta">
+        @for (c of draft.colores; track c; let i = $index) {
+          <span class="chip-color" [style.background]="c">
+            <button type="button" (click)="quitarColor(i)" [attr.aria-label]="'Quitar color ' + c"
+                    [disabled]="draft.colores.length <= 1">✕</button>
+          </span>
+        }
+      </div>
+      <div class="fila">
+        <input type="color" [(ngModel)]="nuevoColor" aria-label="Elegir nuevo color">
+        <button type="button" class="btn" (click)="agregarColor()">➕ Agregar color</button>
+      </div>
+    </article>
+  }
+
+  <!-- ============ RETOS ============ -->
+  @if (seccion() === 'retos') {
+    <article class="panel">
+      <h3>Retos de dibujo ({{ draft.retos.length }})</h3>
+      @if (draft.retos.length === 0) {
+        <p class="vacio">No hay retos. Agrega el primero abajo.</p>
+      }
+      @for (r of draft.retos; track r.id) {
+        <div class="item">
+          <input class="emoji" type="text" maxlength="4" [(ngModel)]="r.emoji" aria-label="Emoji del reto">
+          <div class="item-campos">
+            <input type="text" [(ngModel)]="r.titulo" placeholder="Título" aria-label="Título del reto">
+            <input type="text" [(ngModel)]="r.descripcion" placeholder="Descripción para el niño" aria-label="Descripción del reto">
+          </div>
+          <label class="check"><input type="checkbox" [(ngModel)]="r.activo"> Activo</label>
+          <button type="button" class="btn peligro" (click)="eliminarReto(r.id)" aria-label="Eliminar reto">🗑️</button>
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <h3>Nuevo reto</h3>
+      <div class="item nuevo">
+        <input class="emoji" type="text" maxlength="4" [(ngModel)]="nuevoReto.emoji" aria-label="Emoji">
+        <div class="item-campos">
+          <input type="text" [(ngModel)]="nuevoReto.titulo" placeholder="Ej: Mi mascota" aria-label="Título">
+          <input type="text" [(ngModel)]="nuevoReto.descripcion" placeholder="Ej: Dibuja a tu mascota con sus colores" aria-label="Descripción">
+        </div>
+        <button type="button" class="btn primario" (click)="agregarReto()">➕ Agregar</button>
+      </div>
+    </article>
+  }
+
+  <!-- ============ MELODÍAS ============ -->
+  @if (seccion() === 'melodias') {
+    <article class="panel">
+      <h3>Melodías del xilófono ({{ draft.melodias.length }})</h3>
+      @if (draft.melodias.length === 0) {
+        <p class="vacio">No hay melodías. El alumno podrá tocar libre.</p>
+      }
+      @for (m of draft.melodias; track m.id) {
+        <div class="item">
+          <input class="emoji" type="text" maxlength="4" [(ngModel)]="m.emoji" aria-label="Emoji de la melodía">
+          <div class="item-campos">
+            <input type="text" [(ngModel)]="m.nombre" aria-label="Nombre de la melodía">
+            <div class="notas-lista">
+              @for (n of m.notas; track $index) {
+                <span class="nota-chip">{{ nombreNota(n) }}</span>
+              }
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" [(ngModel)]="m.activa"> Activa</label>
+          <button type="button" class="btn peligro" (click)="eliminarMelodia(m.id)" aria-label="Eliminar melodía">🗑️</button>
+        </div>
+      }
+    </article>
+
+    <article class="panel">
+      <h3>Nueva melodía</h3>
+      <div class="item nuevo">
+        <input class="emoji" type="text" maxlength="4" [(ngModel)]="nuevaMelodia.emoji" aria-label="Emoji">
+        <div class="item-campos">
+          <input type="text" [(ngModel)]="nuevaMelodia.nombre" placeholder="Nombre de la melodía" aria-label="Nombre">
+        </div>
+      </div>
+      <p class="ayuda">Toca las teclas en el orden de la melodía (máximo 16 notas):</p>
+      <div class="teclas">
+        @for (n of notas; track $index) {
+          <button type="button" class="tecla-mini" [style.background]="n.color" (click)="agregarNotaAMelodia($index)">{{ n.nombre }}</button>
+        }
+      </div>
+      <div class="notas-lista grande">
+        @for (n of nuevaMelodia.notas; track $index) {
+          <span class="nota-chip">{{ nombreNota(n) }}</span>
+        } @empty {
+          <span class="vacio">Aún no has elegido notas.</span>
+        }
+      </div>
+      <div class="fila">
+        <button type="button" class="btn" (click)="quitarUltimaNota()" [disabled]="nuevaMelodia.notas.length === 0">↩️ Quitar última</button>
+        <button type="button" class="btn primario" (click)="agregarMelodia()">➕ Agregar melodía</button>
+      </div>
+    </article>
+  }
+
+  <!-- ============ SONIDOS ============ -->
+  @if (seccion() === 'sonidos') {
+    <article class="panel">
+      <h3>Sonidos disponibles para el estudiante</h3>
+      <div class="efectos-grid">
+        @for (e of efectos; track e.id) {
+          <label class="efecto-op" [class.on]="efectoActivo(e.id)">
+            <input type="checkbox" [checked]="efectoActivo(e.id)" (change)="alternarEfecto(e.id)">
+            <span class="ico">{{ e.icono }}</span>
+            {{ e.nombre }}
+          </label>
+        }
+      </div>
+    </article>
+  }
+
+  <!-- ============ AVANCE ============ -->
+  @if (seccion() === 'avance') {
+    <article class="panel">
+      <h3>Actividad del estudiante</h3>
+      <div class="kpis">
+        <div class="kpi"><strong>{{ estadisticas().trazos }}</strong><small>Trazos dibujados</small></div>
+        <div class="kpi"><strong>{{ estadisticas().dibujosGuardados }}</strong><small>Dibujos guardados</small></div>
+        <div class="kpi"><strong>{{ estadisticas().notasTocadas }}</strong><small>Notas tocadas</small></div>
+        <div class="kpi"><strong>{{ estadisticas().melodiasCompletadas }}/{{ estadisticas().melodiasIntentadas }}</strong><small>Melodías logradas / intentos</small></div>
+        <div class="kpi"><strong>{{ estadisticas().sonidosReproducidos }}</strong><small>Sonidos escuchados</small></div>
+      </div>
+      <p class="ayuda">Última actividad: {{ estadisticas().ultimaActividad }}</p>
+    </article>
+
+    <article class="panel">
+      <h3>Dibujos del estudiante</h3>
+      @if (galeria().length === 0) {
+        <p class="vacio">El estudiante aún no ha guardado dibujos.</p>
+      }
+      <div class="galeria">
+        @for (d of galeria(); track d.id) {
+          <figure class="dibujo">
+            <img [src]="d.imagen" [alt]="'Dibujo: ' + d.reto">
+            <figcaption><strong>{{ d.reto }}</strong><small>{{ d.fecha | date: 'dd/MM/yyyy HH:mm' }}</small></figcaption>
+            <button type="button" class="btn peligro" (click)="eliminarDibujo(d.id)" aria-label="Eliminar dibujo">🗑️ Eliminar</button>
+          </figure>
+        }
+      </div>
+    </article>
+
+    <div class="barra-acciones">
+      <button type="button" class="btn peligro" (click)="reiniciarAvance()">🧹 Reiniciar avance</button>
+    </div>
+  } @else {
+    <div class="barra-acciones">
+      <button type="button" class="btn" (click)="restaurar()">♻️ Restaurar valores originales</button>
+      <button type="button" class="btn primario" (click)="guardar()">💾 Guardar cambios</button>
+    </div>
+  }
+</section>
