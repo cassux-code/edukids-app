@@ -32,8 +32,6 @@ export interface StudentProgressSnapshot {
   lastUpdated: string;
 }
 
-export type ProgressByStudent = Record<string, StudentProgressSnapshot>;
-
 export interface MathModuleConfig {
   goalPerActivity: number;
   maxSumOperand: number;
@@ -178,66 +176,40 @@ export class MatematicasConfigService {
     return fresh;
   }
 
-  private emptyProgress(): StudentProgressSnapshot {
-    return {
-      sumsScore: 0,
-      subtractionsScore: 0,
-      countScore: 0,
-      shapesScore: 0,
-      lastUpdated: 'Sin registros aún'
-    };
-  }
-
-  private loadProgressMap(): ProgressByStudent {
+  getStudentProgress(): StudentProgressSnapshot {
     try {
       const raw = localStorage.getItem(STORAGE_PROGRESS_KEY);
-      if (!raw) return {};
-      const parsed = JSON.parse(raw);
-      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
-        return parsed as ProgressByStudent;
+      if (!raw) {
+        return {
+          sumsScore: 0,
+          subtractionsScore: 0,
+          countScore: 0,
+          shapesScore: 0,
+          lastUpdated: 'Sin registros aún'
+        };
       }
-      return {};
+      return JSON.parse(raw);
     } catch {
-      return {};
+      return {
+        sumsScore: 0,
+        subtractionsScore: 0,
+        countScore: 0,
+        shapesScore: 0,
+        lastUpdated: 'Sin registros aún'
+      };
     }
   }
 
-  private saveProgressMap(map: ProgressByStudent): void {
-    localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(map));
-  }
-
-  getAllStudentsProgress(): ProgressByStudent {
-    return this.loadProgressMap();
-  }
-
-  getStudentProgress(studentId: string): StudentProgressSnapshot {
-    if (!studentId) return this.emptyProgress();
-    const map = this.loadProgressMap();
-    const entry = map[studentId];
-    return entry ? { ...this.emptyProgress(), ...entry } : this.emptyProgress();
-  }
-
-  saveStudentProgress(
-    studentId: string,
-    progress: Omit<StudentProgressSnapshot, 'lastUpdated'>
-  ): void {
-    if (!studentId) return;
-    const map = this.loadProgressMap();
-    map[studentId] = {
+  saveStudentProgress(progress: Omit<StudentProgressSnapshot, 'lastUpdated'>): void {
+    const snapshot: StudentProgressSnapshot = {
       ...progress,
       lastUpdated: new Date().toLocaleString('es-EC')
     };
-    this.saveProgressMap(map);
+    localStorage.setItem(STORAGE_PROGRESS_KEY, JSON.stringify(snapshot));
   }
 
-  clearStudentProgress(studentId?: string): void {
-    if (!studentId) {
-      localStorage.removeItem(STORAGE_PROGRESS_KEY);
-      return;
-    }
-    const map = this.loadProgressMap();
-    delete map[studentId];
-    this.saveProgressMap(map);
+  clearStudentProgress(): void {
+    localStorage.removeItem(STORAGE_PROGRESS_KEY);
   }
 
   private cloneDefaultConfig(): MathModuleConfig {
